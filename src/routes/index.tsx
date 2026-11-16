@@ -3,7 +3,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { ArrowRight, Feather, Infinity as InfinityIcon, MessageSquareHeart, Sparkles, Wand2 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
-import heroImage from "@/assets/hero.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -93,12 +92,10 @@ function OldLanding() {
 
             <div className="relative">
               <div className="overflow-hidden rounded-3xl border border-border/70 shadow-2xl shadow-black/60">
-                <img
-                  src={heroImage}
-                  width={1600}
-                  height={1008}
-                  alt="Viajante encapuzado diante de uma biblioteca flutuante de páginas brilhantes"
-                  className="h-full w-full object-cover"
+                <div
+                  role="img"
+                  aria-label="Viajante encapuzado diante de uma biblioteca flutuante de páginas brilhantes"
+                  className="aspect-[1600/1008] w-full bg-gradient-to-br from-primary/30 via-secondary to-background"
                 />
               </div>
             </div>
