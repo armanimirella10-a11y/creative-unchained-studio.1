@@ -1,0 +1,34 @@
+/** New taps invalidate late responses, including providers that ignore abort. */
+export class VoiceSession {
+  private controller: AbortController | null = null;
+  private generation = 0;
+  start() {
+    this.cancel();
+    const controller = new AbortController();
+    this.controller = controller;
+    const generation = this.generation;
+    return { signal: controller.signal, current: () => generation === this.generation && !controller.signal.aborted };
+  }
+  cancel() { this.generation++; this.controller?.abort(); this.controller = null; }
+}
+
+/** Session-only, bounded cache: no key or conversation persisted in audio storage. */
+export class VoiceCache {
+  private entries = new Map<string, Blob>();
+  private bytes = 0;
+  constructor(private maxBytes = 16 * 1024 * 1024) {}
+  get(key: string) { return this.entries.get(key); }
+  put(key: string, blob: Blob) {
+    if (blob.size > this.maxBytes) return;
+    const previous = this.entries.get(key);
+    if (previous) this.bytes -= previous.size;
+    this.entries.delete(key);
+    while (this.bytes + blob.size > this.maxBytes) {
+      const oldest = this.entries.keys().next().value;
+      if (oldest === undefined) break;
+      this.bytes -= this.entries.get(oldest)?.size ?? 0;
+      this.entries.delete(oldest);
+    }
+    this.entries.set(key, blob); this.bytes += blob.size;
+  }
+}

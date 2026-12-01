@@ -11,4 +11,6 @@
 
 - Keep TTS provider calls and audio decoding in `src/lib/tts.server.ts` with one recovery boundary per attempt, so transport/body failures return recoverable responses and can be regression-tested without the router.
 - `/api/tts` must answer within `TTS_DEADLINE_MS` (25 s) and use non-5xx statuses (408/424) for provider failures; the chat then falls back to the device's pt-BR voice. Why: the preview/publish proxies return 504 for silent requests near 30 s.
-- Extract quoted dialogue through the browser-safe `src/lib/spoken-dialogue.ts` before either chat voice path; this keeps narration out of audio and makes extraction independently testable.
+- Route both voice paths through browser-safe reading selection, using `src/lib/spoken-dialogue.ts` for dialogue mode and cleaned full text only when explicitly selected; this preserves the user's reading choice.
+- Keep playback cancellation and bounded session-only audio caching in the shared speech hook/session helpers, and persist voice preferences locally; this prevents late requests from overlapping and avoids unnecessary key usage without schema changes.
+- Generate long speech sequentially in bounded chunks and cap provider recovery at two calls per chunk; this avoids proxy timeouts and large key cascades.

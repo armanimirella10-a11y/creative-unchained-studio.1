@@ -4,7 +4,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, FastForward, Flame, GitBranch, Pencil, RotateCcw, Send, Square, Trash2, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, FastForward, Flame, GitBranch, Pencil, RotateCcw, Send, Square, Trash2, Volume2, VolumeX, LoaderCircle, SlidersHorizontal, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 import { buildRoleplaySystemPrompt, INTENSE_RULES } from "@/lib/roleplay-prompt";
@@ -13,7 +13,10 @@ import { CharacterAvatar } from "@/components/CharacterCard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
-import { extractSpokenDialogue } from "@/lib/spoken-dialogue";
+import { useVoiceOptions } from "@/hooks/use-voice-options";
+import { useSpeech } from "@/hooks/use-speech";
+import { VoiceControls, VoicePlayer } from "@/components/VoiceControls";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/chat/$chatId")({
   head: () => ({
@@ -447,112 +450,12 @@ function ChatSurface({
     }
   }
 
-  // ---- Leitura em voz alta (voz do navegador: grátis e sem limites) ----
-  const [voiceOn, setVoiceOn] = useState(false);
-  const [speakingId, setSpeakingId] = useState<string | null>(null);
-  const spokenIds = useRef(new Set(initialMessages.map((m) => m.id)));
-
-  useEffect(() => {
-    setVoiceOn(localStorage.getItem("lumen-voice") === "1");
-    return () => window.speechSynthesis?.cancel();
-  }, []);
-
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  function stopSpeaking() {
-    window.speechSynthesis?.cancel();
-    audioRef.current?.pause();
-    audioRef.current = null;
-    setSpeakingId(null);
-  }
-
-  async function speakWithGemini(m: UIMessage, clean: string) {
-    setSpeakingId(m.id);
-    try {
-      const res = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: clean, keys: profile?.gemini_api_keys ?? "" }),
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!res.ok) {
-        const type = res.headers.get("Content-Type") ?? "";
-        // Proxy error pages (HTML) are never shown to the user.
-        const msg = type.includes("text/plain") ? (await res.text()).slice(0, 200) : "";
-        throw new Error(msg || "O serviço de voz demorou demais. Tente ouvir novamente.");
-      }
-      const url = URL.createObjectURL(await res.blob());
-      const audio = new Audio(url);
-      audioRef.current = audio;
-      const done = () => {
-        URL.revokeObjectURL(url);
-        setSpeakingId((cur) => (cur === m.id ? null : cur));
-      };
-      audio.onended = done;
-      audio.onerror = done;
-      await audio.play();
-    } catch (error) {
-      setSpeakingId(null);
-      // Voz do Google falhou: tenta a voz brasileira do próprio aparelho antes de desistir.
-      if (speakWithDevice(m, clean, false)) {
-        toast.message("Voz do Google indisponível agora; usando a voz do aparelho.");
-        return;
-      }
-      const msg = error instanceof Error && error.name !== "TimeoutError" ? error.message : "";
-      toast.error(msg || "O serviço de voz demorou demais. Tente ouvir novamente.");
-    }
-  }
-
-  /** Voz pt-BR do aparelho. Retorna false quando não há voz brasileira disponível. */
-  function speakWithDevice(m: UIMessage, clean: string, geminiOnError: boolean) {
-    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    if (!synth || typeof SpeechSynthesisUtterance === "undefined") return false;
-    const voice = synth
-      .getVoices()
-      .find((v) => /^pt[-_]br$/i.test(v.lang ?? ""));
-    if (!voice) return false;
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = "pt-BR";
-    utter.voice = voice;
-    utter.onend = () => setSpeakingId((cur) => (cur === m.id ? null : cur));
-    utter.onerror = () =>
-      geminiOnError ? void speakWithGemini(m, clean) : setSpeakingId(null);
-    setSpeakingId(m.id);
-    synth.speak(utter);
-    return true;
-  }
-
-  function speak(m: UIMessage) {
-    window.speechSynthesis?.cancel();
-    audioRef.current?.pause();
-    const clean = extractSpokenDialogue(textOf(m));
-    if (!clean) {
-      setSpeakingId(null);
-      toast.message("Esta mensagem não tem falas entre aspas para ouvir.");
-      return;
-    }
-    // Voz neural do Gemini (natural, não robótica) por padrão.
-    if (profile?.gemini_api_keys?.trim()) {
-      void speakWithGemini(m, clean);
-      return;
-    }
-    if (!speakWithDevice(m, clean, true)) void speakWithGemini(m, clean);
-  }
-
-  function toggleVoice() {
-    const next = !voiceOn;
-    setVoiceOn(next);
-    localStorage.setItem("lumen-voice", next ? "1" : "0");
-    if (!next) stopSpeaking();
-  }
-
-  useEffect(() => {
-    if (status !== "ready" || localBusy) return;
-    const last = messages[messages.length - 1];
-    if (!last || last.role !== "assistant" || isFallback(last) || spokenIds.current.has(last.id)) return;
-    spokenIds.current.add(last.id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages, status, localBusy, voiceOn]);
+  const { options: voiceOptions, update: updateVoiceOptions } = useVoiceOptions();
+  const speech = useSpeech(profile?.gemini_api_keys ?? "", voiceOptions);
+  const speakingId = speech.state.id;
+  const speechPhase = speech.state.phase;
+  function speak(m: UIMessage) { void speech.speak(m.id, textOf(m)); }
+  function stopSpeaking() { speech.stop(); }
 
   /** Modo local: a chamada sai do navegador direto para o PC do usuário. */
   async function sendLocal(text: string) {
@@ -906,6 +809,20 @@ function ChatSurface({
         </div>
       </header>
 
+      <div className="shrink-0 border-b border-border/60 px-4 py-1">
+        <div className="mx-auto flex max-w-3xl justify-end">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="ghost" aria-label="Voz e leitura"><SlidersHorizontal className="size-4" /> Voz e leitura</Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[85dvh] overflow-y-auto">
+              <DialogHeader><DialogTitle>Voz e leitura</DialogTitle></DialogHeader>
+              <VoiceControls options={voiceOptions} update={updateVoiceOptions} state={speech.state} stop={speech.stop}
+                preview={() => void speech.speak("voice-preview", "Oi, eu sou o Matsumi. Que bom ouvir você por aqui.", "full")} />
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
       <div className="flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl px-4 py-8">
           {snapshot?.scenario && messages.length <= 1 && (
@@ -1003,11 +920,11 @@ function ChatSurface({
                         size="icon"
                         variant="ghost"
                         className="size-7 text-muted-foreground"
-                        title={speakingId === m.id ? "Parar áudio" : "Ouvir"}
-                        aria-label={speakingId === m.id ? "Parar áudio" : "Ouvir"}
+                        title={speakingId === m.id ? speechPhase === "loading" ? "Cancelar geração" : "Parar áudio" : "Ouvir"}
+                        aria-label={speakingId === m.id ? speechPhase === "loading" ? "Cancelar geração" : "Parar áudio" : "Ouvir"}
                         onClick={() => (speakingId === m.id ? stopSpeaking() : speak(m))}
                       >
-                        {speakingId === m.id ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+                        {speakingId === m.id ? speechPhase === "loading" ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
                       </Button>
                     )}
                     <ConfirmDelete
@@ -1029,7 +946,7 @@ function ChatSurface({
                 )}
               </div>
             // eslint-disable-next-line react-hooks/exhaustive-deps
-            )), [messages, editingId, isLoading, speakingId, alts, workingId])}
+            )), [messages, editingId, isLoading, speakingId, speechPhase, voiceOptions, alts, workingId])}
 
             {(status === "submitted" || attempts.length > 0) && (
               <div className="flex justify-start">
@@ -1089,6 +1006,7 @@ function ChatSurface({
       )}
 
 
+      <VoicePlayer state={speech.state} audio={speech.audioRef.current} togglePause={speech.togglePause} stop={speech.stop} />
       <form
         onSubmit={submit}
         className="border-t border-border/60 bg-background/85 px-4 py-4 backdrop-blur-xl"

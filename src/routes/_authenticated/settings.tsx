@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { VoiceControls } from "@/components/VoiceControls";
+import { useVoiceOptions } from "@/hooks/use-voice-options";
+import { useSpeech } from "@/hooks/use-speech";
 import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -26,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { name: "description", content: "Escolha o modelo, a criatividade e o estilo padrão das suas cenas." },
       { property: "og:title", content: "Ajustes — Lumen" },
       { property: "og:description", content: "Modelo, criatividade e estilo padrão das suas cenas." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SettingsPage,
@@ -63,6 +68,8 @@ function SettingsPage() {
   const [localKey, setLocalKey] = useState("");
   const [testing, setTesting] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { options: voiceOptions, update: updateVoiceOptions } = useVoiceOptions();
+  const speech = useSpeech(geminiKeys, voiceOptions);
 
   const { data } = useQuery({
     queryKey: ["profile"],
@@ -149,6 +156,11 @@ function SettingsPage() {
           Tudo aqui é gratuito e ilimitado. Escolha só como você gosta de escrever.
         </p>
 
+        <section aria-label="Voz e leitura" className="mt-8 space-y-5 border-y border-border py-6">
+          <h2 className="font-serif text-2xl">Voz e leitura</h2>
+          <VoiceControls options={voiceOptions} update={updateVoiceOptions} state={speech.state} stop={speech.stop}
+            preview={() => void speech.speak("voice-preview", "Oi, eu sou o Matsumi. Que bom ouvir você por aqui.", "full")} />
+        </section>
         <div className="mt-8 space-y-6">
           <div className="space-y-2">
             <Label htmlFor="name">Seu nome nas cenas</Label>

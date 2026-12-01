@@ -13,6 +13,36 @@ function audioResponse() {
 }
 
 describe("TTS transport recovery", () => {
+  it("sends the selected voice to Google in a single successful call", async () => {
+    let calls = 0;
+    let sentVoice = "";
+    const provider: typeof fetch = async (_url, init) => {
+      calls++;
+      const body = JSON.parse(String(init?.body));
+      sentVoice = body.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName;
+      return audioResponse();
+    };
+    const response = await handleTtsRequest(request({ text: "Oi!", keys: "test-key", voice: "Sulafat" }), provider);
+    expect(response.status).toBe(200);
+    expect(sentVoice).toBe("Sulafat");
+    expect(calls).toBe(1);
+  });
+
+  it("limits unsuccessful generation to two calls even with many keys", async () => {
+    let calls = 0;
+    const provider: typeof fetch = async () => { calls++; return new Response("quota", { status: 429 }); };
+    const response = await handleTtsRequest(request({ text: "Oi!", keys: "one two three four five" }), provider);
+    expect(response.status).toBe(424);
+    expect(calls).toBe(2);
+  });
+
+  it("rejects unsupported voices without using a key", async () => {
+    const provider = vi.fn<typeof fetch>();
+    const response = await handleTtsRequest(request({ text: "Oi!", keys: "key", voice: "made-up" }), provider);
+    expect(response.status).toBe(400);
+    expect(provider).not.toHaveBeenCalled();
+  });
+
   it("shares one deadline (under the proxy cut-off) across provider attempts", async () => {
     const timeout = vi.spyOn(AbortSignal, "timeout");
     const signals: (AbortSignal | null | undefined)[] = [];

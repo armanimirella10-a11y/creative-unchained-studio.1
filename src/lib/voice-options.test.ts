@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { GOOGLE_VOICES, isBrazilianVoice, readingText, splitSpeech } from "./voice-options";
+import { VoiceCache, VoiceSession } from "./voice-session";
+
+describe("voice reading", () => {
+  it("reads only quoted dialogue when selected", () => {
+    expect(readingText('*Matsumi sorriu.* "Oi!" *Ele acenou.*', "dialogue")).toBe("Oi!");
+  });
+  it("reads the entire message when selected, including narration", () => {
+    expect(readingText('*Matsumi sorriu.* "Oi!" *Ele acenou.*', "full")).toBe('Matsumi sorriu. "Oi!" Ele acenou.');
+  });
+  it("rejects Spanish and European Portuguese device voices", () => {
+    expect(isBrazilianVoice("pt-BR")).toBe(true);
+    expect(isBrazilianVoice("pt-PT")).toBe(false);
+    expect(isBrazilianVoice("es-ES")).toBe(false);
+  });
+  it("offers more than five real voice identifiers without duplicates", () => {
+    expect(GOOGLE_VOICES.length).toBe(30);
+    expect(new Set(GOOGLE_VOICES).size).toBe(30);
+  });
+  it("preserves a whole scene across bounded chunks", () => {
+    const scene = "Matsumi sorriu e começou a contar a história. ".repeat(30).trim();
+    const chunks = splitSpeech(scene);
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.every((chunk) => chunk.length <= 350)).toBe(true);
+    expect(chunks.join(" ")).toBe(scene);
+  });
+});
+describe("single voice session and reuse", () => {
+  it("a new tap aborts the pending request and invalidates its late response", () => {
+    const session = new VoiceSession();
+    const first = session.start();
+    const second = session.start();
+    expect(first.signal.aborted).toBe(true);
+    expect(first.current()).toBe(false);
+    expect(second.current()).toBe(true);
+  });
+  it("cancel prevents a late response from playing or triggering fallback", () => {
+    const session = new VoiceSession();
+    const request = session.start();
+    session.cancel();
+    expect(request.current()).toBe(false);
+    expect(request.signal.aborted).toBe(true);
+  });
+  it("reuses generated audio without another provider call", () => {
+    const cache = new VoiceCache();
+    const audio = new Blob(["wav"]);
+    cache.put("Fenrir:Oi", audio);
+    expect(cache.get("Fenrir:Oi")).toBe(audio);
+    expect(cache.get("Puck:Oi")).toBeUndefined();
+  });
+  it("bounds cached audio memory", () => {
+    const cache = new VoiceCache(4);
+    cache.put("one", new Blob(["123"]));
+    cache.put("two", new Blob(["456"]));
+    expect(cache.get("one")).toBeUndefined();
+    expect(cache.get("two")?.size).toBe(3);
+  });
+});

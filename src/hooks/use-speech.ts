@@ -1,0 +1,123 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { isBrazilianVoice, readingText, splitSpeech, type VoiceOptions } from "@/lib/voice-options";
+import { VoiceCache, VoiceSession } from "@/lib/voice-session";
+
+export type SpeechState = { id: string | null; phase: "idle" | "loading" | "playing" | "paused"; chunk: number; total: number; source: "google" | "device" };
+const IDLE: SpeechState = { id: null, phase: "idle", chunk: 0, total: 0, source: "google" };
+
+export function useSpeech(keys: string, options: VoiceOptions) {
+  const [state, setState] = useState<SpeechState>(IDLE);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const session = useRef(new VoiceSession());
+  const cache = useRef(new VoiceCache());
+  const release = useRef<(() => void) | null>(null);
+  const stop = useCallback(() => {
+    session.current.cancel();
+    release.current?.(); release.current = null;
+    audioRef.current?.pause(); audioRef.current = null;
+    window.speechSynthesis?.cancel();
+    setState(IDLE);
+  }, []);
+  useEffect(() => { stop(); return stop; }, [options, stop]);
+
+  async function speak(id: string, raw: string, override?: VoiceOptions["reading"]) {
+    stop();
+    const text = readingText(raw, override ?? options.reading);
+    if (!text) { toast.message("Esta mensagem não tem falas entre aspas para ouvir."); return; }
+    const ticket = session.current.start();
+    const chunks = splitSpeech(text);
+
+    function device(remaining: string) {
+      const synth = window.speechSynthesis;
+      const voices = synth?.getVoices().filter((voice) => isBrazilianVoice(voice.lang)) ?? [];
+      const voice = voices.find((voice) => voice.voiceURI === options.deviceVoice) ?? voices[0];
+      if (!voice || typeof SpeechSynthesisUtterance === "undefined" || !ticket.current()) return false;
+      const utterance = new SpeechSynthesisUtterance(remaining);
+      utterance.lang = "pt-BR"; utterance.voice = voice; utterance.rate = options.rate; utterance.pitch = options.pitch;
+      utterance.onend = () => { if (ticket.current()) setState(IDLE); };
+      utterance.onerror = () => {
+        if (ticket.current()) { setState(IDLE); toast.error("A voz do aparelho não conseguiu reproduzir."); }
+      };
+      setState({ id, phase: "playing", chunk: 1, total: 1, source: "device" });
+      synth.cancel(); synth.speak(utterance);
+      return true;
+    }
+
+    if (options.mode === "device" || !keys.trim()) {
+      if (!device(text)) toast.error("Nenhuma voz pt-BR disponível no aparelho. Escolha Google em Voz e leitura.");
+      return;
+    }
+
+    for (let index = 0; index < chunks.length; index++) {
+      const chunk = chunks[index];
+      if (!chunk || !ticket.current()) return;
+      setState({ id, phase: "loading", chunk: index + 1, total: chunks.length, source: "google" });
+      try {
+        const cacheKey = JSON.stringify([options.voice, chunk]);
+        let blob = cache.current.get(cacheKey);
+        if (!blob) {
+          const response = await fetch("/api/tts", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: chunk, keys, voice: options.voice }),
+            signal: AbortSignal.any([ticket.signal, AbortSignal.timeout(28_000)]),
+          });
+          if (!ticket.current()) { await response.body?.cancel(); return; }
+          if (!response.ok) throw new Error("A voz do Google está indisponível agora.");
+          blob = await response.blob();
+          if (!ticket.current()) return;
+          cache.current.put(cacheKey, blob);
+        }
+        if (!ticket.current()) return;
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.playbackRate = options.rate;
+        audioRef.current = audio;
+        const finished = new Promise<boolean>((resolve, reject) => {
+          let released = false;
+          const cleanup = () => {
+            if (released) return;
+            released = true;
+            audio.onended = null; audio.onerror = null;
+            URL.revokeObjectURL(url);
+          };
+          release.current = () => { cleanup(); resolve(false); };
+          audio.onended = () => { cleanup(); resolve(true); };
+          audio.onerror = () => { cleanup(); reject(new Error("Não foi possível tocar o áudio.")); };
+        });
+        // Attach rejection before play() so browser media failures cannot become unhandled.
+        const completion = finished.catch(() => false);
+        await audio.play();
+        if (!ticket.current()) return;
+        setState({ id, phase: "playing", chunk: index + 1, total: chunks.length, source: "google" });
+        if (!await completion) {
+          if (ticket.current()) { stop(); toast.error("Não foi possível tocar o áudio."); }
+          return;
+        }
+        release.current = null; audioRef.current = null;
+      } catch {
+        if (!ticket.current()) return;
+        release.current?.(); release.current = null;
+        audioRef.current?.pause(); audioRef.current = null;
+        if (device(chunks.slice(index).join(" "))) toast.message("Usando a voz pt-BR do aparelho; Google indisponível.");
+        else { setState(IDLE); toast.error("A voz do Google demorou ou falhou. Tente novamente."); }
+        return;
+      }
+    }
+    if (ticket.current()) setState(IDLE);
+  }
+
+  function togglePause() {
+    if (state.phase === "loading") { stop(); return; }
+    if (state.phase === "paused") {
+      if (state.source === "device") window.speechSynthesis?.resume();
+      else void audioRef.current?.play().catch(() => { stop(); toast.error("Não foi possível retomar o áudio."); });
+      setState((current) => ({ ...current, phase: "playing" }));
+    } else if (state.phase === "playing") {
+      if (state.source === "device") window.speechSynthesis?.pause();
+      else audioRef.current?.pause();
+      setState((current) => ({ ...current, phase: "paused" }));
+    }
+  }
+  return { state, audioRef, speak, stop, togglePause };
+}

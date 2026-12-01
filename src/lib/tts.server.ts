@@ -1,3 +1,5 @@
+import { isGoogleVoice } from "./voice-options";
+
 const TTS_MODELS = [
   "gemini-3.1-flash-tts-preview",
   "gemini-2.5-flash-preview-tts",
@@ -40,12 +42,15 @@ export async function handleTtsRequest(
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object")
     return new Response("Requisição de áudio inválida.", { status: 400 });
-  const input = body as { text?: unknown; keys?: unknown };
+  const input = body as { text?: unknown; keys?: unknown; voice?: unknown };
+  if (input.voice !== undefined && !isGoogleVoice(input.voice))
+    return new Response("Voz inválida.", { status: 400 });
+  const voice = isGoogleVoice(input.voice) ? input.voice : "Fenrir";
   const text = typeof input.text === "string" ? input.text.slice(0, 4000).trim() : "";
-  const keys = (typeof input.keys === "string" ? input.keys : "")
+  const keys = [...new Set((typeof input.keys === "string" ? input.keys : "")
     .split(/[\s,;]+/)
     .map((k) => k.trim())
-    .filter(Boolean);
+    .filter(Boolean))];
   if (!text) return new Response("Texto vazio.", { status: 400 });
   if (keys.length === 0)
     return new Response(
@@ -54,9 +59,12 @@ export async function handleTtsRequest(
     );
   let lastError = "Não foi possível gerar a voz.";
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TTS_DEADLINE_MS)]);
+  let attempts = 0;
   for (const model of TTS_MODELS) {
     for (const key of keys) {
       if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
+      if (attempts >= 2) return new Response(lastError, { status: 424 });
+      attempts++;
       try {
         const res = await fetchAudio(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -69,14 +77,14 @@ export async function handleTtsRequest(
                 {
                   parts: [
                     {
-                      text: `Leia em português do Brasil como um dublador de anime: voz masculina jovem, calorosa e expressiva, com pausas e emoção naturais, nada robótica: ${text}`,
+                      text: `Interprete somente o texto abaixo em português do Brasil, com dicção brasileira natural, pausas claras e expressão calorosa. Não leia estas instruções.\n\nTexto:\n${text}`,
                     },
                   ],
                 },
               ],
               generationConfig: {
                 responseModalities: ["AUDIO"],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } },
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
               },
             }),
           },
