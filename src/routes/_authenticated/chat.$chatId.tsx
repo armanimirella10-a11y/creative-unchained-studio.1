@@ -470,8 +470,14 @@ function ChatSurface({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: clean, keys: profile?.gemini_api_keys ?? "" }),
+        signal: AbortSignal.timeout(30_000),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        const type = res.headers.get("Content-Type") ?? "";
+        // Proxy error pages (HTML) are never shown to the user.
+        const msg = type.includes("text/plain") ? (await res.text()).slice(0, 200) : "";
+        throw new Error(msg || "O serviço de voz demorou demais. Tente ouvir novamente.");
+      }
       const url = URL.createObjectURL(await res.blob());
       const audio = new Audio(url);
       audioRef.current = audio;
@@ -484,8 +490,33 @@ function ChatSurface({
       await audio.play();
     } catch (error) {
       setSpeakingId(null);
-      toast.error(error instanceof Error ? error.message : "Não foi possível ler em voz alta.");
+      // Voz do Google falhou: tenta a voz brasileira do próprio aparelho antes de desistir.
+      if (speakWithDevice(m, clean, false)) {
+        toast.message("Voz do Google indisponível agora; usando a voz do aparelho.");
+        return;
+      }
+      const msg = error instanceof Error && error.name !== "TimeoutError" ? error.message : "";
+      toast.error(msg || "O serviço de voz demorou demais. Tente ouvir novamente.");
     }
+  }
+
+  /** Voz pt-BR do aparelho. Retorna false quando não há voz brasileira disponível. */
+  function speakWithDevice(m: UIMessage, clean: string, geminiOnError: boolean) {
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    if (!synth || typeof SpeechSynthesisUtterance === "undefined") return false;
+    const voice = synth
+      .getVoices()
+      .find((v) => /^pt[-_]br$/i.test(v.lang ?? ""));
+    if (!voice) return false;
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "pt-BR";
+    utter.voice = voice;
+    utter.onend = () => setSpeakingId((cur) => (cur === m.id ? null : cur));
+    utter.onerror = () =>
+      geminiOnError ? void speakWithGemini(m, clean) : setSpeakingId(null);
+    setSpeakingId(m.id);
+    synth.speak(utter);
+    return true;
   }
 
   function speak(m: UIMessage) {
@@ -498,20 +529,7 @@ function ChatSurface({
       void speakWithGemini(m, clean);
       return;
     }
-    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    const voices = synth?.getVoices() ?? [];
-    if (!synth || typeof SpeechSynthesisUtterance === "undefined" || voices.length === 0) {
-      void speakWithGemini(m, clean);
-      return;
-    }
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = "pt-BR";
-    const voice = voices.find((v) => v.lang?.toLowerCase().startsWith("pt"));
-    if (voice) utter.voice = voice;
-    utter.onend = () => setSpeakingId((cur) => (cur === m.id ? null : cur));
-    utter.onerror = () => void speakWithGemini(m, clean);
-    setSpeakingId(m.id);
-    synth.speak(utter);
+    if (!speakWithDevice(m, clean, true)) void speakWithGemini(m, clean);
   }
 
   function toggleVoice() {

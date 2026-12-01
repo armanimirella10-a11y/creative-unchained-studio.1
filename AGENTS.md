@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Keep TTS provider calls and audio decoding in `src/lib/tts.server.ts` with one recovery boundary per attempt, so transport/body failures return recoverable responses and can be regression-tested without the router.
+- `/api/tts` must answer within `TTS_DEADLINE_MS` (25 s) and use non-5xx statuses (408/424) for provider failures; the chat then falls back to the device's pt-BR voice. Why: the preview/publish proxies return 504 for silent requests near 30 s.

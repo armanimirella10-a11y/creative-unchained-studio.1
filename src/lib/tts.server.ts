@@ -27,6 +27,11 @@ function pcmToWav(pcm: Uint8Array, sampleRate = 24000) {
   return out;
 }
 
+// The preview/publish proxies cut silent requests at ~30 s, so the whole voice attempt must
+// finish (or give up) well before that, and failures use non-5xx statuses the chat can recover from.
+export const TTS_DEADLINE_MS = 25_000;
+const TIMEOUT_MESSAGE = "O serviço de voz demorou demais. Tente ouvir novamente.";
+
 // Keep provider transport and response decoding inside the same recovery boundary.
 export async function handleTtsRequest(
   request: Request,
@@ -48,10 +53,10 @@ export async function handleTtsRequest(
       { status: 400 },
     );
   let lastError = "Não foi possível gerar a voz.";
-  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]);
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TTS_DEADLINE_MS)]);
   for (const model of TTS_MODELS) {
     for (const key of keys) {
-      if (signal.aborted) return new Response("O serviço de voz demorou demais. Tente ouvir novamente.", { status: 504 });
+      if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
       try {
         const res = await fetchAudio(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -95,11 +100,11 @@ export async function handleTtsRequest(
         return new Response(wav, { headers: { "Content-Type": "audio/wav" } });
       } catch {
         if (request.signal.aborted) return new Response("Reprodução cancelada.", { status: 499 });
-        if (signal.aborted) return new Response("O serviço de voz demorou demais. Tente ouvir novamente.", { status: 504 });
+        if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
         lastError =
           "A conexão com o serviço de voz falhou ou demorou demais. Tente ouvir novamente.";
       }
     }
   }
-  return new Response(lastError, { status: 502 });
+  return new Response(lastError, { status: 424 });
 }

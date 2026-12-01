@@ -13,7 +13,7 @@ function audioResponse() {
 }
 
 describe("TTS transport recovery", () => {
-  it("shares one 45-second deadline across provider attempts", async () => {
+  it("shares one deadline (under the proxy cut-off) across provider attempts", async () => {
     const timeout = vi.spyOn(AbortSignal, "timeout");
     const signals: (AbortSignal | null | undefined)[] = [];
     const provider: typeof fetch = async (_url, init) => {
@@ -24,7 +24,7 @@ describe("TTS transport recovery", () => {
     try {
       const response = await handleTtsRequest(request(), provider);
       expect(response.status).toBe(200);
-      expect(timeout).toHaveBeenCalledExactlyOnceWith(45_000);
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(25_000);
       expect(signals).toHaveLength(2);
       expect(signals[0]).toBeInstanceOf(AbortSignal);
       expect(signals[0]).toBe(signals[1]);
@@ -64,8 +64,21 @@ describe("TTS transport recovery", () => {
   it("returns a recoverable response instead of throwing if all connections fail", async () => {
     const provider: typeof fetch = async () => { throw new TypeError("fetch failed"); };
     const response = await handleTtsRequest(request(), provider);
-    expect(response.status).toBe(502);
+    expect(response.status).toBe(424);
     expect(response.headers.get("Content-Type")).toContain("text/plain");
+  });
+
+  it("gives up with a recoverable non-5xx status when the shared deadline expires", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+    let calls = 0;
+    const provider: typeof fetch = async () => { calls++; return audioResponse(); };
+    try {
+      const response = await handleTtsRequest(request(), provider);
+      expect(response.status).toBe(408);
+      expect(calls).toBe(0);
+    } finally {
+      timeout.mockRestore();
+    }
   });
 
   it("rejects malformed field types before contacting the provider", async () => {
