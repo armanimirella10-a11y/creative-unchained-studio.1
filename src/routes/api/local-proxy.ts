@@ -41,8 +41,15 @@ export const Route = createFileRoute("/api/local-proxy")({
         const method = body.path === "/models" && !body.payload ? "GET" : "POST";
 
         let upstream: Response;
+        // Only waiting for the first answer is time-boxed (proxies cut silent requests near 30 s);
+        // the streamed reply itself may run longer.
+        const ac = new AbortController();
+        const onClientAbort = () => ac.abort();
+        request.signal.addEventListener("abort", onClientAbort);
+        const timer = setTimeout(() => ac.abort(), 25_000);
         try {
           upstream = await fetch(target, {
+            signal: ac.signal,
             method,
             headers: {
               "Content-Type": "application/json",
@@ -52,10 +59,18 @@ export const Route = createFileRoute("/api/local-proxy")({
             body: method === "POST" ? JSON.stringify(body.payload ?? {}) : undefined,
           });
         } catch (error) {
+          request.signal.removeEventListener("abort", onClientAbort);
+          if (ac.signal.aborted)
+            return Response.json(
+              { error: `${target} demorou demais para responder. Confira se o computador e o modelo estão ligados.` },
+              { status: 408 },
+            );
           return Response.json(
             { error: `Não alcancei ${target}: ${error instanceof Error ? error.message : "falha de rede"}` },
-            { status: 502 },
+            { status: 424 },
           );
+        } finally {
+          clearTimeout(timer);
         }
 
         return new Response(upstream.body, {
