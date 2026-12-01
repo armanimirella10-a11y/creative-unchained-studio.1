@@ -13,6 +13,7 @@ import { CharacterAvatar } from "@/components/CharacterCard";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { extractSpokenDialogue } from "@/lib/spoken-dialogue";
 
 export const Route = createFileRoute("/_authenticated/chat/$chatId")({
   head: () => ({
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/chat/$chatId")({
       { name: "description", content: "Cena de roleplay em tempo real com seu personagem." },
       { property: "og:title", content: "Roleplay — Lumen" },
       { property: "og:description", content: "Cena de roleplay em tempo real com seu personagem." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ChatRoom,
@@ -522,8 +525,12 @@ function ChatSurface({
   function speak(m: UIMessage) {
     window.speechSynthesis?.cancel();
     audioRef.current?.pause();
-    const clean = textOf(m).replace(/[*_#`>~]/g, "").replace(/\s+/g, " ").trim();
-    if (!clean) return;
+    const clean = extractSpokenDialogue(textOf(m));
+    if (!clean) {
+      setSpeakingId(null);
+      toast.message("Esta mensagem não tem falas entre aspas para ouvir.");
+      return;
+    }
     // Voz neural do Gemini (natural, não robótica) por padrão.
     if (profile?.gemini_api_keys?.trim()) {
       void speakWithGemini(m, clean);
