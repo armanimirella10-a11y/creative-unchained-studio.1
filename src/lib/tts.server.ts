@@ -1,0 +1,105 @@
+const TTS_MODELS = [
+  "gemini-3.1-flash-tts-preview",
+  "gemini-2.5-flash-preview-tts",
+  "gemini-2.5-flash-tts",
+];
+
+function pcmToWav(pcm: Uint8Array, sampleRate = 24000) {
+  const header = new ArrayBuffer(44);
+  const v = new DataView(header);
+  const w = (o: number, s: string) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, "RIFF");
+  v.setUint32(4, 36 + pcm.length, true);
+  w(8, "WAVE");
+  w(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, sampleRate, true);
+  v.setUint32(28, sampleRate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  w(36, "data");
+  v.setUint32(40, pcm.length, true);
+  const out = new Uint8Array(44 + pcm.length);
+  out.set(new Uint8Array(header), 0);
+  out.set(pcm, 44);
+  return out;
+}
+
+// Keep provider transport and response decoding inside the same recovery boundary.
+export async function handleTtsRequest(
+  request: Request,
+  fetchAudio: typeof fetch = fetch,
+): Promise<Response> {
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== "object")
+    return new Response("Requisição de áudio inválida.", { status: 400 });
+  const input = body as { text?: unknown; keys?: unknown };
+  const text = typeof input.text === "string" ? input.text.slice(0, 4000).trim() : "";
+  const keys = (typeof input.keys === "string" ? input.keys : "")
+    .split(/[\s,;]+/)
+    .map((k) => k.trim())
+    .filter(Boolean);
+  if (!text) return new Response("Texto vazio.", { status: 400 });
+  if (keys.length === 0)
+    return new Response(
+      "Adicione uma chave grátis do Google Gemini em Ajustes para ouvir as respostas.",
+      { status: 400 },
+    );
+  let lastError = "Não foi possível gerar a voz.";
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]);
+  for (const model of TTS_MODELS) {
+    for (const key of keys) {
+      if (signal.aborted) return new Response("O serviço de voz demorou demais. Tente ouvir novamente.", { status: 504 });
+      try {
+        const res = await fetchAudio(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            signal,
+            headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    {
+                      text: `Leia em português do Brasil como um dublador de anime: voz masculina jovem, calorosa e expressiva, com pausas e emoção naturais, nada robótica: ${text}`,
+                    },
+                  ],
+                },
+              ],
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } },
+              },
+            }),
+          },
+        );
+        if (!res.ok) {
+          lastError = `${model}: HTTP ${res.status}`;
+          await res.body?.cancel();
+          if (res.status === 404) break; // modelo indisponível: próximo modelo
+          continue;
+        }
+        const json = (await res.json()) as {
+          candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[];
+        };
+        const b64 = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)
+          ?.inlineData?.data;
+        if (!b64) {
+          lastError = `${model}: resposta sem áudio`;
+          continue;
+        }
+        const wav = pcmToWav(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+        return new Response(wav, { headers: { "Content-Type": "audio/wav" } });
+      } catch {
+        if (request.signal.aborted) return new Response("Reprodução cancelada.", { status: 499 });
+        if (signal.aborted) return new Response("O serviço de voz demorou demais. Tente ouvir novamente.", { status: 504 });
+        lastError =
+          "A conexão com o serviço de voz falhou ou demorou demais. Tente ouvir novamente.";
+      }
+    }
+  }
+  return new Response(lastError, { status: 502 });
+}

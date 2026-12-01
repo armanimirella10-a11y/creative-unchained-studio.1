@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep TTS provider calls and audio decoding in `src/lib/tts.server.ts` with one recovery boundary per attempt, so transport/body failures return recoverable responses and can be regression-tested without the router.
