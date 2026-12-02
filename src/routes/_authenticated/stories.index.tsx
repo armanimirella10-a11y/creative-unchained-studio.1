@@ -26,6 +26,8 @@ export const Route = createFileRoute("/_authenticated/stories/")({
       { name: "description", content: "Seus romances, contos e capítulos escritos com apoio da IA." },
       { property: "og:title", content: "Suas histórias — Lumen" },
       { property: "og:description", content: "Seus romances e contos escritos com apoio da IA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StoriesPage,

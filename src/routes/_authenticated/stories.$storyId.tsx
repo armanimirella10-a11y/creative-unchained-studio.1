@@ -23,6 +23,8 @@ export const Route = createFileRoute("/_authenticated/stories/$storyId")({
       { name: "description", content: "Escreva capítulos longos com continuar, reescrever e expandir." },
       { property: "og:title", content: "Editor de história — Lumen" },
       { property: "og:description", content: "Escreva capítulos longos com apoio da IA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StoryEditor,

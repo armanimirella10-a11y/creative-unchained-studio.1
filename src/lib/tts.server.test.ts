@@ -13,6 +13,27 @@ function audioResponse() {
 }
 
 describe("TTS transport recovery", () => {
+  it("uses the supported preview model and starts at the selected key position", async () => {
+    const urls: string[] = [];
+    const usedKeys: string[] = [];
+    const provider: typeof fetch = async (url, init) => {
+      urls.push(String(url));
+      usedKeys.push(new Headers(init?.headers).get("x-goog-api-key") ?? "");
+      return usedKeys.length === 1 ? new Response("quota", { status: 429 }) : audioResponse();
+    };
+    const response = await handleTtsRequest(request({ text: "Oi!", keys: "one two three four", keyOffset: 2 }), provider);
+    expect(usedKeys).toEqual(["three", "four"]);
+    expect(urls).toEqual(Array(2).fill("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-TTS-Key-Index")).toBe("3");
+  });
+
+  it("does not spend a second key when the model is unavailable", async () => {
+    const provider = vi.fn<typeof fetch>(async () => new Response("missing", { status: 404 }));
+    expect((await handleTtsRequest(request(), provider)).status).toBe(424);
+    expect(provider).toHaveBeenCalledTimes(1);
+  });
+
   it("sends the selected voice to Google in a single successful call", async () => {
     let calls = 0;
     let sentVoice = "";

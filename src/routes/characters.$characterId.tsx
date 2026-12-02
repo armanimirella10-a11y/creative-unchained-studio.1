@@ -15,6 +15,8 @@ export const Route = createFileRoute("/characters/$characterId")({
       { name: "description", content: "Veja a ficha completa do personagem e comece um roleplay." },
       { property: "og:title", content: "Personagem — Lumen" },
       { property: "og:description", content: "Veja a ficha completa do personagem e comece um roleplay." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CharacterDetail,

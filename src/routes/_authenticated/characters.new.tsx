@@ -19,6 +19,8 @@ export const Route = createFileRoute("/_authenticated/characters/new")({
       { name: "description", content: "Monte uma persona completa para roleplay, do zero ou com ajuda da IA." },
       { property: "og:title", content: "Criar personagem — Lumen" },
       { property: "og:description", content: "Monte uma persona completa para roleplay com IA." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: NewCharacter,

@@ -147,6 +147,24 @@ function ChatSurface({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const shell = shellRef.current;
+    if (!viewport || !shell) return;
+    function resize() {
+      if (!viewport || !shell) return;
+      shell.style.setProperty("--chat-height", `${viewport.height}px`);
+      shell.style.setProperty("--chat-top", `${viewport.offsetTop}px`);
+    }
+    resize();
+    viewport.addEventListener("resize", resize);
+    viewport.addEventListener("scroll", resize);
+    return () => {
+      viewport.removeEventListener("resize", resize);
+      viewport.removeEventListener("scroll", resize);
+    };
+  }, []);
   const bottomRef = useRef<HTMLDivElement>(null);
   const persistedIds = useRef(new Set(initialMessages.map((m) => m.id)));
   const localIds = useRef(new Set<string>());
@@ -758,8 +776,8 @@ function ChatSurface({
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="sticky top-0 z-20 flex shrink-0 items-center gap-2 border-b border-border/60 bg-background/95 px-2 py-2 backdrop-blur-xl sm:gap-3 sm:px-4 sm:py-3">
+    <div ref={shellRef} className="chat-shell flex min-w-0 flex-col overflow-hidden bg-background">
+      <header className="z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-border/60 bg-background/95 px-2 py-2 backdrop-blur-xl sm:gap-3 sm:px-4 sm:py-3">
         <Button asChild size="icon" variant="ghost" aria-label="Voltar">
           <Link to="/chat">
             <ArrowLeft className="size-4" />
@@ -775,36 +793,42 @@ function ChatSurface({
             }}
           />
         )}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate font-serif text-lg leading-tight">{snapshot?.name ?? title}</p>
           {snapshot?.tagline && (
             <p className="truncate text-xs text-muted-foreground">{snapshot.tagline}</p>
           )}
         </div>
-        <div className="ml-auto flex gap-1">
+        <div className="ml-auto flex shrink-0 gap-1">
           <Button
             size="sm"
             variant={spicy ? "destructive" : "ghost"}
             onClick={toggleSpicy}
+            aria-label="Picante"
+            aria-pressed={spicy}
             title="Modo picante: cenas românticas e sensuais mais quentes"
           >
-            🌶️ Picante
+            <span aria-hidden="true">🌶️</span><span className="hidden sm:inline">Picante</span>
           </Button>
           <Button
             size="sm"
             variant={intense ? "destructive" : "ghost"}
             onClick={toggleIntense}
+            aria-label="Intenso"
+            aria-pressed={intense}
             title="Modo super intenso: o personagem nunca amolece"
           >
-            <Flame className="size-4" /> Intenso
+            <Flame className="size-4" /><span className="hidden sm:inline">Intenso</span>
           </Button>
           <Button
             size="sm"
             variant="ghost"
             disabled={isLoading || messages.length === 0}
             onClick={() => void regenerate()}
+            aria-label="Regenerar"
+            title="Regenerar"
           >
-            <RotateCcw className="size-4" /> Regenerar
+            <RotateCcw className="size-4" /><span className="hidden sm:inline">Regenerar</span>
           </Button>
         </div>
       </header>
@@ -823,7 +847,7 @@ function ChatSurface({
           </Dialog>
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div aria-label="Mensagens da conversa" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-3xl px-4 py-8">
           {snapshot?.scenario && messages.length <= 1 && (
             <p className="mb-8 rounded-xl border border-border/60 bg-card/40 p-4 text-sm italic text-muted-foreground">
@@ -1009,7 +1033,7 @@ function ChatSurface({
       <VoicePlayer state={speech.state} audio={speech.audioRef.current} togglePause={speech.togglePause} stop={speech.stop} />
       <form
         onSubmit={submit}
-        className="border-t border-border/60 bg-background/85 px-4 py-4 backdrop-blur-xl"
+        className="chat-composer shrink-0 border-t border-border/60 bg-background/85 px-3 py-3 backdrop-blur-xl"
       >
 
         <div className="mx-auto flex w-full max-w-3xl items-end gap-2">

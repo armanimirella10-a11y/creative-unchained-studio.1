@@ -1,10 +1,6 @@
 import { isGoogleVoice } from "./voice-options";
 
-const TTS_MODELS = [
-  "gemini-3.1-flash-tts-preview",
-  "gemini-2.5-flash-preview-tts",
-  "gemini-2.5-flash-tts",
-];
+const TTS_MODEL = "gemini-2.5-flash-preview-tts";
 
 function pcmToWav(pcm: Uint8Array, sampleRate = 24000) {
   const header = new ArrayBuffer(44);
@@ -42,7 +38,7 @@ export async function handleTtsRequest(
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object")
     return new Response("Requisição de áudio inválida.", { status: 400 });
-  const input = body as { text?: unknown; keys?: unknown; voice?: unknown };
+  const input = body as { text?: unknown; keys?: unknown; voice?: unknown; keyOffset?: unknown };
   if (input.voice !== undefined && !isGoogleVoice(input.voice))
     return new Response("Voz inválida.", { status: 400 });
   const voice = isGoogleVoice(input.voice) ? input.voice : "Fenrir";
@@ -59,12 +55,14 @@ export async function handleTtsRequest(
     );
   let lastError = "Não foi possível gerar a voz.";
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TTS_DEADLINE_MS)]);
-  let attempts = 0;
-  for (const model of TTS_MODELS) {
-    for (const key of keys) {
+  const offset = typeof input.keyOffset === "number" && Number.isSafeInteger(input.keyOffset) && input.keyOffset >= 0
+    ? input.keyOffset % keys.length : 0;
+  const model = TTS_MODEL;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const keyIndex = (offset + attempt) % keys.length;
+      const key = keys[keyIndex];
+      if (!key) continue;
       if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
-      if (attempts >= 2) return new Response(lastError, { status: 424 });
-      attempts++;
       try {
         const res = await fetchAudio(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -92,7 +90,7 @@ export async function handleTtsRequest(
         if (!res.ok) {
           lastError = `${model}: HTTP ${res.status}`;
           await res.body?.cancel();
-          if (res.status === 404) break; // modelo indisponível: próximo modelo
+          if (res.status === 404) break; // mesmo modelo indisponível: não gastar outra chave
           continue;
         }
         const json = (await res.json()) as {
@@ -105,7 +103,7 @@ export async function handleTtsRequest(
           continue;
         }
         const wav = pcmToWav(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-        return new Response(wav, { headers: { "Content-Type": "audio/wav" } });
+        return new Response(wav, { headers: { "Content-Type": "audio/wav", "X-TTS-Key-Index": String(keyIndex) } });
       } catch {
         if (request.signal.aborted) return new Response("Reprodução cancelada.", { status: 499 });
         if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
@@ -113,6 +111,5 @@ export async function handleTtsRequest(
           "A conexão com o serviço de voz falhou ou demorou demais. Tente ouvir novamente.";
       }
     }
-  }
   return new Response(lastError, { status: 424 });
 }

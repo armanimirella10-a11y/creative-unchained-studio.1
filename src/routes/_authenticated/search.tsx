@@ -14,6 +14,8 @@ export const Route = createFileRoute("/_authenticated/search")({
       { name: "description", content: "Procure palavras e datas em todas as suas conversas." },
       { property: "og:title", content: "Buscar — Lumen" },
       { property: "og:description", content: "Busca em todas as suas conversas." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: SearchPage,

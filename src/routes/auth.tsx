@@ -20,6 +20,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Entre ou crie sua conta grátis no Lumen para salvar personagens, conversas e histórias." },
       { property: "og:title", content: "Entrar — Lumen" },
       { property: "og:description", content: "Crie sua conta grátis e sem limites no Lumen." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

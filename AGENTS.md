@@ -14,3 +14,5 @@
 - Route both voice paths through browser-safe reading selection, using `src/lib/spoken-dialogue.ts` for dialogue mode and cleaned full text only when explicitly selected; this preserves the user's reading choice.
 - Keep playback cancellation and bounded session-only audio caching in the shared speech hook/session helpers, and persist voice preferences locally; this prevents late requests from overlapping and avoids unnecessary key usage without schema changes.
 - Generate long speech sequentially in bounded chunks and cap provider recovery at two calls per chunk; this avoids proxy timeouts and large key cascades.
+- Use the supported TTS preview model with browser-session key-position rotation, reserving the next pair before requests and retaining successful positions; this reaches later keys without caching credentials or expanding retries.
+- Size the fixed chat shell from visualViewport with a dynamic-height fallback and scroll only the message feed; this keeps controls and the composer accessible when mobile browser chrome or keyboards resize the viewport.

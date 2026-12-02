@@ -1,3 +1,16 @@
+/** Remember only key positions, never credentials; reserve the next pair before a request. */
+export class VoiceKeyRotation {
+  private offset = 0;
+  reserve(count: number) {
+    const offset = count > 0 ? this.offset % count : 0;
+    this.offset = count > 0 ? (offset + 2) % count : 0;
+    return offset;
+  }
+  succeeded(index: number) {
+    if (Number.isSafeInteger(index) && index >= 0) this.offset = index;
+  }
+}
+
 /** New taps invalidate late responses, including providers that ignore abort. */
 export class VoiceSession {
   private controller: AbortController | null = null;

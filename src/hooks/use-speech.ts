@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { isBrazilianVoice, readingText, splitSpeech, type VoiceOptions } from "@/lib/voice-options";
-import { VoiceCache, VoiceSession } from "@/lib/voice-session";
+import { VoiceCache, VoiceKeyRotation, VoiceSession } from "@/lib/voice-session";
 
 export type SpeechState = { id: string | null; phase: "idle" | "loading" | "playing" | "paused"; chunk: number; total: number; source: "google" | "device" };
 const IDLE: SpeechState = { id: null, phase: "idle", chunk: 0, total: 0, source: "google" };
@@ -11,6 +11,7 @@ export function useSpeech(keys: string, options: VoiceOptions) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const session = useRef(new VoiceSession());
   const cache = useRef(new VoiceCache());
+  const keyRotation = useRef(new VoiceKeyRotation());
   const release = useRef<(() => void) | null>(null);
   const stop = useCallback(() => {
     session.current.cancel();
@@ -57,15 +58,19 @@ export function useSpeech(keys: string, options: VoiceOptions) {
         const cacheKey = JSON.stringify([options.voice, chunk]);
         let blob = cache.current.get(cacheKey);
         if (!blob) {
+          const keyCount = new Set(keys.split(/[\s,;]+/).filter(Boolean)).size;
+          const keyOffset = keyRotation.current.reserve(keyCount);
           const response = await fetch("/api/tts", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: chunk, keys, voice: options.voice }),
+            body: JSON.stringify({ text: chunk, keys, voice: options.voice, keyOffset }),
             signal: AbortSignal.any([ticket.signal, AbortSignal.timeout(28_000)]),
           });
           if (!ticket.current()) { await response.body?.cancel(); return; }
           if (!response.ok) throw new Error("A voz do Google está indisponível agora.");
           blob = await response.blob();
           if (!ticket.current()) return;
+          const selectedKey = response.headers.get("X-TTS-Key-Index");
+          if (selectedKey !== null) keyRotation.current.succeeded(Number(selectedKey));
           cache.current.put(cacheKey, blob);
         }
         if (!ticket.current()) return;

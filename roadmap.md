@@ -6,7 +6,13 @@
 - [ ] Usuário instalar um modelo local maior (ex.: qwen2.5:7b-instruct) para português coerente
 
 ## Áudio
-- [ ] Cancelar pedidos antigos e impedir vozes sobrepostas, com estado de carregamento.
-- [ ] Escolher vozes Google/pt-BR do aparelho, velocidade, tom e falas/mensagem completa.
-- [ ] Reutilizar áudio e limitar tentativas para economizar chamadas; ler cenas completas em blocos.
-- [ ] Validar controles no celular simulado e executar testes de regressão.
+- [x] Cancelar pedidos antigos e impedir vozes sobrepostas, com estado de carregamento.
+- [x] Escolher vozes Google/pt-BR do aparelho, velocidade, tom e falas/mensagem completa.
+- [x] Reutilizar áudio e limitar tentativas para economizar chamadas; ler cenas completas em blocos.
+- [x] Validar controles no celular simulado e executar testes de regressão.
+
+## Rodada atual: áudio e celular
+- [x] Corrigir modelo de voz e avançar entre pares de chaves sem ultrapassar duas tentativas.
+- [x] Verificar cancelamento, reaproveitamento e seletores já implementados.
+- [x] Manter botões e campo de mensagem acessíveis em telas estreitas e viewport reduzido (teclado físico ainda não verificado).
+- [x] Testar em conversa autenticada e executar regressões.

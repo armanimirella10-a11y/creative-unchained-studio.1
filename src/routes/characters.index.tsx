@@ -18,6 +18,8 @@ export const Route = createFileRoute("/characters/")({
       },
       { property: "og:title", content: "Personagens — Lumen" },
       { property: "og:description", content: "Explore personagens de roleplay e comece uma cena agora." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: CharactersPage,

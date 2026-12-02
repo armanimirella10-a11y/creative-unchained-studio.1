@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GOOGLE_VOICES, isBrazilianVoice, readingText, splitSpeech } from "./voice-options";
-import { VoiceCache, VoiceSession } from "./voice-session";
+import { VoiceCache, VoiceKeyRotation, VoiceSession } from "./voice-session";
 
 describe("voice reading", () => {
   it("reads only quoted dialogue when selected", () => {
@@ -27,6 +27,19 @@ describe("voice reading", () => {
   });
 });
 describe("single voice session and reuse", () => {
+  it("moves beyond failed key pairs without increasing the two-call budget", () => {
+    const rotation = new VoiceKeyRotation();
+    expect(rotation.reserve(5)).toBe(0);
+    expect(rotation.reserve(5)).toBe(2);
+    expect(rotation.reserve(5)).toBe(4);
+    expect(rotation.reserve(5)).toBe(1);
+  });
+  it("reuses the last successful key position", () => {
+    const rotation = new VoiceKeyRotation();
+    rotation.reserve(5);
+    rotation.succeeded(3);
+    expect(rotation.reserve(5)).toBe(3);
+  });
   it("a new tap aborts the pending request and invalidates its late response", () => {
     const session = new VoiceSession();
     const first = session.start();

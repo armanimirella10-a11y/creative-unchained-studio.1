@@ -13,6 +13,8 @@ export const Route = createFileRoute("/_authenticated/chat/")({
       { name: "description", content: "Todas as suas cenas de roleplay salvas, prontas para continuar." },
       { property: "og:title", content: "Suas conversas — Lumen" },
       { property: "og:description", content: "Todas as suas cenas de roleplay salvas." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ChatList,
