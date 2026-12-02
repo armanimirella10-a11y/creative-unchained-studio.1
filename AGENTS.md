@@ -16,3 +16,4 @@
 - Generate long speech sequentially in bounded chunks and cap provider recovery at two calls per chunk; this avoids proxy timeouts and large key cascades.
 - Use the supported TTS preview model with browser-session key-position rotation, reserving the next pair before requests and retaining successful positions; this reaches later keys without caching credentials or expanding retries.
 - Size the fixed chat shell from visualViewport with a dynamic-height fallback and scroll only the message feed; this keeps controls and the composer accessible when mobile browser chrome or keyboards resize the viewport.
+- Keep the generated `.env` (publishable backend URL/key only) tracked in git and out of `.gitignore`; the published build is made from the repository and the browser client breaks with "Missing Supabase environment variable(s)" without it.
