@@ -1,13 +1,21 @@
 /** Remember only key positions, never credentials; reserve the next pair before a request. */
 export class VoiceKeyRotation {
   private offset = 0;
+  private unavailable = new Map<number, number>();
+  failed(indices: number[], now = Date.now()) { for (const index of indices) if (Number.isSafeInteger(index) && index >= 0) this.unavailable.set(index, now + 60_000); }
+  select(count: number, now = Date.now()) {
+    const start = this.reserve(count);
+    const available = Array.from({ length: count }, (_, i) => (start + i) % count).filter((i) => (this.unavailable.get(i) ?? 0) <= now);
+    return available.slice(0, 2);
+  }
+  reset() { this.offset = 0; this.unavailable.clear(); }
   reserve(count: number) {
     const offset = count > 0 ? this.offset % count : 0;
     this.offset = count > 0 ? (offset + 2) % count : 0;
     return offset;
   }
   succeeded(index: number) {
-    if (Number.isSafeInteger(index) && index >= 0) this.offset = index;
+    if (Number.isSafeInteger(index) && index >= 0) { this.offset = index; this.unavailable.delete(index); }
   }
 }
 

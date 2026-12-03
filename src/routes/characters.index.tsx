@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CharacterCard } from "@/components/CharacterCard";
 
 export const Route = createFileRoute("/characters/")({
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/characters/")({
 
 function CharactersPage() {
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState("mine");
 
   const { data, isLoading } = useQuery({
     queryKey: ["public-characters"],
@@ -42,7 +44,7 @@ function CharactersPage() {
     },
   });
 
-  const { data: mine } = useQuery({
+  const { data: mine, isLoading: loadingMine } = useQuery({
     queryKey: ["my-characters"],
     queryFn: async () => {
       const { data: auth } = await supabase.auth.getUser();
@@ -59,8 +61,7 @@ function CharactersPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const seen = new Set<string>();
-    const all = [...(mine ?? []), ...(data ?? [])].filter((c) => !seen.has(c.id) && seen.add(c.id));
+    const all = tab === "mine" ? mine ?? [] : data ?? [];
     if (!q) return all;
     return all.filter(
       (c) =>
@@ -68,7 +69,7 @@ function CharactersPage() {
         (c.tagline ?? "").toLowerCase().includes(q) ||
         c.tags.some((t) => t.toLowerCase().includes(q)),
     );
-  }, [data, mine, query]);
+  }, [data, mine, query, tab]);
 
   return (
     <div className="min-h-screen">
@@ -88,7 +89,13 @@ function CharactersPage() {
           </Button>
         </div>
 
-        <div className="relative mt-8 max-w-md">
+        <Tabs value={tab} onValueChange={setTab} className="mt-8">
+          <TabsList aria-label="Origem dos personagens">
+            <TabsTrigger value="mine">Meus Personagens</TabsTrigger>
+            <TabsTrigger value="community">Comunidade</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="relative mt-5 max-w-md">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
@@ -98,11 +105,11 @@ function CharactersPage() {
           />
         </div>
 
-        {isLoading ? (
+        {(tab === "mine" ? loadingMine : isLoading) ? (
           <p className="mt-12 text-sm text-muted-foreground">Carregando personagens…</p>
         ) : filtered.length === 0 ? (
           <div className="mt-12 rounded-2xl border border-dashed border-border p-12 text-center">
-            <p className="text-muted-foreground">Nenhum personagem público ainda.</p>
+            <p className="text-muted-foreground">{query ? "Nenhum personagem encontrado." : tab === "mine" ? "Você ainda não criou personagens." : "Nenhum personagem público ainda."}</p>
             <Button asChild className="mt-5">
               <Link to="/characters/new">Seja o primeiro a criar</Link>
             </Button>

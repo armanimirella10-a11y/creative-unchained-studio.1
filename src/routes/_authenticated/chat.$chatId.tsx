@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDelete } from "@/components/ConfirmDelete";
 import { useVoiceOptions } from "@/hooks/use-voice-options";
+import { communityKey } from "@/lib/chat-fallback";
 import { useSpeech } from "@/hooks/use-speech";
 import { VoiceControls, VoicePlayer } from "@/components/VoiceControls";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -210,7 +211,7 @@ function ChatSurface({
                 kimiModel: localStorage.getItem("lumen-kimi-model") ?? "",
                 openrouterKeys: localStorage.getItem("lumen-openrouter-keys") ?? "",
                 openrouterModel: localStorage.getItem("lumen-openrouter-model") ?? "",
-                hordeKey: localStorage.getItem("lumen-horde-enabled") === "1" ? (localStorage.getItem("lumen-horde-keys") || "0000000000") : "",
+                hordeKey: communityKey(localStorage.getItem("lumen-horde-enabled"), localStorage.getItem("lumen-horde-keys")),
               }
             : {}),
           intense,
@@ -378,7 +379,7 @@ function ChatSurface({
         kimiModel: localStorage.getItem("lumen-kimi-model") ?? "",
         openrouterKeys: localStorage.getItem("lumen-openrouter-keys") ?? "",
         openrouterModel: localStorage.getItem("lumen-openrouter-model") ?? "",
-        hordeKey: localStorage.getItem("lumen-horde-enabled") === "1" ? (localStorage.getItem("lumen-horde-keys") || "0000000000") : "",
+        hordeKey: communityKey(localStorage.getItem("lumen-horde-enabled"), localStorage.getItem("lumen-horde-keys")),
         intense,
         spicy,
         chatId,

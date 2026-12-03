@@ -16,3 +16,9 @@
 - [x] Verificar cancelamento, reaproveitamento e seletores já implementados.
 - [x] Manter botões e campo de mensagem acessíveis em telas estreitas e viewport reduzido (teclado físico ainda não verificado).
 - [x] Testar em conversa autenticada e executar regressões.
+
+## Pacote completo
+- [x] Abas e ficha de personagens.
+- [x] Chaves de voz visíveis com salvamento automático.
+- [x] Rotação econômica e preparação do próximo trecho durante reprodução.
+- [x] Reserva comunitária automática e testes do pacote (resposta real confirmada).

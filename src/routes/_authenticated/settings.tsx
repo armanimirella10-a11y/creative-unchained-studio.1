@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { VoiceControls } from "@/components/VoiceControls";
 import { useVoiceOptions } from "@/hooks/use-voice-options";
@@ -61,6 +61,10 @@ function SettingsPage() {
   const [creativity, setCreativity] = useState(0.9);
   const [style, setStyle] = useState("");
   const [geminiKeys, setGeminiKeys] = useState("");
+  const [keySaveState, setKeySaveState] = useState("");
+  const keysDirty = useRef(false);
+  const keyWrites = useRef(Promise.resolve());
+  function changeKeys(value: string) { keysDirty.current = true; setGeminiKeys(value); setKeySaveState("Aguardando salvamento…"); }
   const [geminiModel, setGeminiModel] = useState(GEMINI_MODELS[0].id);
   const [localEnabled, setLocalEnabled] = useState(false);
   const [localUrl, setLocalUrl] = useState("http://localhost:11434");
@@ -87,7 +91,7 @@ function SettingsPage() {
     setModel(data.default_model);
     setCreativity(Number(data.creativity));
     setStyle(data.style_instructions ?? "");
-    setGeminiKeys(data.gemini_api_keys ?? "");
+    if (!keysDirty.current) setGeminiKeys(data.gemini_api_keys ?? "");
     setGeminiModel(
       GEMINI_MODELS.some((m) => m.id === data.gemini_model)
         ? (data.gemini_model as string)
@@ -99,10 +103,27 @@ function SettingsPage() {
     setLocalKey(data.local_api_key ?? "");
   }, [data]);
 
+  useEffect(() => {
+    if (!keysDirty.current || !data?.id) return;
+    const id = data.id;
+    const value = geminiKeys.trim();
+    const timer = setTimeout(() => {
+      keyWrites.current = keyWrites.current.then(async () => {
+        setKeySaveState("Salvando chaves…");
+        const { error, data: saved } = await supabase.from("profiles").update({ gemini_api_keys: value || null }).eq("id", id).select("id").maybeSingle();
+        if (error || !saved) { setKeySaveState("Não foi possível salvar. Tente Salvar ajustes."); return; }
+        setKeySaveState("Chaves salvas");
+        void queryClient.invalidateQueries({ queryKey: ["chat"] });
+      }).catch(() => setKeySaveState("Não foi possível salvar. Tente Salvar ajustes."));
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [geminiKeys, data?.id]);
+
   async function save() {
     setBusy(true);
+    await keyWrites.current;
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return;
+    if (!auth.user) { setBusy(false); toast.error("Entre novamente para salvar."); return; }
     const { error } = await supabase
       .from("profiles")
       .update({
@@ -153,13 +174,68 @@ function SettingsPage() {
       <main className="mx-auto w-full max-w-2xl px-4 py-12">
         <h1 className="font-serif text-4xl tracking-tight">Ajustes</h1>
         <p className="mt-2 text-muted-foreground">
-          Tudo aqui é gratuito e ilimitado. Escolha só como você gosta de escrever.
+          Escolha suas preferências de escrita e voz.
         </p>
 
         <section aria-label="Voz e leitura" className="mt-8 space-y-5 border-y border-border py-6">
           <h2 className="font-serif text-2xl">Voz e leitura</h2>
           <VoiceControls options={voiceOptions} update={updateVoiceOptions} state={speech.state} stop={speech.stop}
             preview={() => void speech.speak("voice-preview", "Oi, eu sou o Matsumi. Que bom ouvir você por aqui.", "full")} />
+          <div className="space-y-4 border-t border-border pt-5">
+            <div>
+              <Label htmlFor="gkeys" className="text-base">
+                Chaves grátis do Google Gemini (recomendado)
+              </Label>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Crie chaves gratuitas em{" "}
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  aistudio.google.com/apikey
+                </a>{" "}
+                e cole abaixo — uma por linha. Usadas no chat e na voz; cotas e disponibilidade dependem do Google.
+              </p>
+            </div>
+            <Textarea
+              id="gkeys"
+              rows={4}
+              spellCheck={false}
+              autoComplete="off"
+              className="font-mono text-xs"
+              value={geminiKeys}
+              onChange={(e) => changeKeys(e.target.value)}
+              onPaste={(e) => {
+                e.preventDefault();
+                changeKeys(splitKeys(geminiKeys + "\n" + e.clipboardData.getData("text")));
+              }}
+              placeholder={"AIza...\nAIza...\nAIza..."}
+            />
+            <div className="space-y-2">
+              <Label>Modelo Gemini</Label>
+              <Select value={geminiModel} onValueChange={setGeminiModel}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {GEMINI_MODELS.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {geminiKeys.trim()
+                ? `${splitKeys(geminiKeys).split("\n").filter(Boolean).length} chave(s) cadastrada(s).`
+                : "Sem chaves aqui o chat não funciona: cole pelo menos uma chave grátis do Gemini."}
+            </p>
+            <p role="status" className="text-xs text-muted-foreground">{keySaveState}</p>
+            <KeyTester keys={geminiKeys} />
+          </div>
         </section>
         <div className="mt-8 space-y-6">
           <div className="space-y-2">
@@ -222,61 +298,7 @@ function SettingsPage() {
             />
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-primary/40 bg-card/60 p-5">
-            <div>
-              <Label htmlFor="gkeys" className="text-base">
-                Chaves grátis do Google Gemini (recomendado)
-              </Label>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Crie chaves gratuitas em{" "}
-                <a
-                  href="https://aistudio.google.com/apikey"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  aistudio.google.com/apikey
-                </a>{" "}
-                e cole abaixo — uma por linha. Pode colar várias: quando uma bate no limite
-                diário, o app troca para a próxima automaticamente, então a conversa nunca para.
-              </p>
-            </div>
-            <Textarea
-              id="gkeys"
-              rows={4}
-              spellCheck={false}
-              autoComplete="off"
-              className="font-mono text-xs"
-              value={geminiKeys}
-              onChange={(e) => setGeminiKeys(e.target.value)}
-              onPaste={(e) => {
-                e.preventDefault();
-                setGeminiKeys(splitKeys(geminiKeys + "\n" + e.clipboardData.getData("text")));
-              }}
-              placeholder={"AIza...\nAIza...\nAIza..."}
-            />
-            <div className="space-y-2">
-              <Label>Modelo Gemini</Label>
-              <Select value={geminiModel} onValueChange={setGeminiModel}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {GEMINI_MODELS.map((m) => (
-                    <SelectItem key={m.id} value={m.id}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {geminiKeys.trim()
-                ? `${splitKeys(geminiKeys).split("\n").filter(Boolean).length} chave(s) ativa(s) — suas cenas rodam de graça, com troca automática.`
-                : "Sem chaves aqui o chat não funciona: cole pelo menos uma chave grátis do Gemini."}
-            </p>
-            <KeyTester keys={geminiKeys} />
-          </div>
+
 
           <ExtraKeys />
 
@@ -355,7 +377,7 @@ function splitKeys(text: string) {
 
 const EXTRA_PROVIDERS = [
   { id: "openrouter", title: "OpenRouter — grátis, sem filtro do Google", hint: "sk-or-v1-... (uma por linha)", link: "https://openrouter.ai/keys", defModel: "openrouter/free", help: "Como pegar grátis: 1) Abra o link e entre com sua conta Google. 2) Toque em “Create Key”. 3) Copie a chave sk-or-v1-... e cole aqui. Não precisa de cartão. Use modelos com “:free” no nome (ex.: openrouter/free)." },
-  { id: "horde", title: "Rede comunitária (AI Horde) — grátis e sem censura", hint: "0000000000 (chave anônima) ou sua chave", link: "https://aihorde.net/register", defModel: "", help: "Já funciona sem cadastro com a chave anônima 0000000000. Criando conta grátis no link você ganha prioridade na fila. É mais lenta (10–25 s). Ligue abaixo para usar." },
+  { id: "horde", title: "Rede comunitária (AI Horde) — reserva gratuita", hint: "0000000000 (chave anônima) ou sua chave", link: "https://aihorde.net/register", defModel: "", help: "Já funciona sem cadastro com a chave anônima 0000000000. Criando conta grátis no link você ganha prioridade na fila. Pode ter fila e ficar indisponível. Desligue abaixo se não quiser enviar suas cenas à rede." },
   { id: "openai", title: "Chave da OpenAI", hint: "sk-...", link: "https://platform.openai.com/api-keys", defModel: "gpt-4o-mini" },
   { id: "kimi", title: "Chave do Kimi (Moonshot)", hint: "sk-...", link: "https://platform.moonshot.ai/console/api-keys", defModel: "kimi-k2-0905-preview" },
 ] as const;
@@ -376,7 +398,7 @@ function ExtraKeys() {
       v[`${p.id}-keys`] = localStorage.getItem(`lumen-${p.id}-keys`) ?? "";
       v[`${p.id}-model`] = localStorage.getItem(`lumen-${p.id}-model`) ?? p.defModel;
     });
-    v["horde-enabled"] = localStorage.getItem("lumen-horde-enabled") ?? "0";
+    v["horde-enabled"] = localStorage.getItem("lumen-horde-enabled") ?? "1";
     setVals(v);
   }, []);
   const set = (k: string, value: string) => {
@@ -431,14 +453,14 @@ function ExtraKeys() {
           {p.id === "openrouter" && (
             <div className="flex flex-wrap gap-1.5">
               {OR_FREE_MODELS.map((m) => (
-                <button
+                <Button variant="outline" size="sm"
                   key={m.id}
                   type="button"
                   onClick={() => set("openrouter-model", m.id)}
                   className={`rounded-full border px-2.5 py-1 text-xs ${vals["openrouter-model"] === m.id ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}
                 >
                   {m.label}
-                </button>
+                </Button>
               ))}
             </div>
           )}

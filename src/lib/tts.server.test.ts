@@ -13,6 +13,17 @@ function audioResponse() {
 }
 
 describe("TTS transport recovery", () => {
+  it("uses selected healthy positions and reports exhausted ones without credentials", async () => {
+    const used: string[] = [];
+    const provider: typeof fetch = async (_url, init) => {
+      used.push(new Headers(init?.headers).get("x-goog-api-key") ?? "");
+      return used.length === 1 ? new Response("quota", { status: 429 }) : audioResponse();
+    };
+    const response = await handleTtsRequest(request({ text: "Oi", keys: "one two three four five", keyPositions: [3, 4] }), provider);
+    expect(used).toEqual(["four", "five"]);
+    expect(response.headers.get("X-TTS-Failed-Indices")).toBe("3");
+    expect(response.headers.get("X-TTS-Key-Index")).toBe("4");
+  });
   it("uses the supported preview model and starts at the selected key position", async () => {
     const urls: string[] = [];
     const usedKeys: string[] = [];

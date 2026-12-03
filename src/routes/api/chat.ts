@@ -1,3 +1,4 @@
+import { hordeFetch } from "@/lib/horde.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import {
@@ -286,6 +287,7 @@ export const Route = createFileRoute("/api/chat")({
                       /* corpo não-JSON: envia como está */
                     }
                   }
+                  if (baseURL.includes("aihorde.net")) return hordeFetch(input, init);
                   return fetch(input, init);
                 },
               });
@@ -319,8 +321,7 @@ export const Route = createFileRoute("/api/chat")({
               run: (_onErr, signal) => runNativeGemini(modelId, key, signal),
             }),
           );
-        // OpenRouter removido (modelos grátis retornavam texto corrompido).
-        // Ordem: Gemini preferido → Kimi → OpenAI → outros Gemini.
+        // Preserve Gemini as primary; configured providers and the community reserve follow.
         addGemini(firstGemini);
         const kimiModel = (body.kimiModel || "kimi-k2-0905-preview").trim();
         kimiKeys.forEach((key, i) =>

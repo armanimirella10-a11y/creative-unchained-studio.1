@@ -21,6 +21,7 @@ export function useSpeech(keys: string, options: VoiceOptions) {
     setState(IDLE);
   }, []);
   useEffect(() => { stop(); return stop; }, [options, stop]);
+  useEffect(() => { keyRotation.current.reset(); stop(); }, [keys, stop]);
 
   async function speak(id: string, raw: string, override?: VoiceOptions["reading"]) {
     stop();
@@ -50,29 +51,40 @@ export function useSpeech(keys: string, options: VoiceOptions) {
       return;
     }
 
+    async function loadChunk(chunk: string): Promise<Blob> {
+      const cacheKey = JSON.stringify([options.voice, chunk]);
+      const cached = cache.current.get(cacheKey);
+      if (cached) return cached;
+      const count = new Set(keys.split(/[\s,;]+/).filter(Boolean)).size;
+      const keyPositions = keyRotation.current.select(count);
+      if (!keyPositions.length) throw new Error("As chaves estão temporariamente sem cota.");
+      const response = await fetch("/api/tts", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: chunk, keys, voice: options.voice, keyPositions }),
+        signal: AbortSignal.any([ticket.signal, AbortSignal.timeout(28_000)]),
+      });
+      if (!ticket.current()) { await response.body?.cancel(); throw new Error("Cancelado"); }
+      const failures = (response.headers.get("X-TTS-Failed-Indices") ?? "").split(",").filter(Boolean).map(Number);
+      keyRotation.current.failed(failures);
+      if (!response.ok) { await response.body?.cancel(); throw new Error("Google indisponível"); }
+      const blob = await response.blob();
+      if (!ticket.current()) throw new Error("Cancelado");
+      const selected = response.headers.get("X-TTS-Key-Index");
+      if (selected !== null) keyRotation.current.succeeded(Number(selected));
+      cache.current.put(cacheKey, blob);
+      return blob;
+    }
+    // Only one generation in flight; prepare the next bounded block while this one plays.
+    let prepared: Promise<Blob | null> | null = null;
+
     for (let index = 0; index < chunks.length; index++) {
       const chunk = chunks[index];
       if (!chunk || !ticket.current()) return;
       setState({ id, phase: "loading", chunk: index + 1, total: chunks.length, source: "google" });
       try {
-        const cacheKey = JSON.stringify([options.voice, chunk]);
-        let blob = cache.current.get(cacheKey);
-        if (!blob) {
-          const keyCount = new Set(keys.split(/[\s,;]+/).filter(Boolean)).size;
-          const keyOffset = keyRotation.current.reserve(keyCount);
-          const response = await fetch("/api/tts", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: chunk, keys, voice: options.voice, keyOffset }),
-            signal: AbortSignal.any([ticket.signal, AbortSignal.timeout(28_000)]),
-          });
-          if (!ticket.current()) { await response.body?.cancel(); return; }
-          if (!response.ok) throw new Error("A voz do Google está indisponível agora.");
-          blob = await response.blob();
-          if (!ticket.current()) return;
-          const selectedKey = response.headers.get("X-TTS-Key-Index");
-          if (selectedKey !== null) keyRotation.current.succeeded(Number(selectedKey));
-          cache.current.put(cacheKey, blob);
-        }
+        const blob = prepared ? await prepared : await loadChunk(chunk);
+        prepared = null;
+        if (!blob) throw new Error("O próximo trecho não foi gerado.");
         if (!ticket.current()) return;
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
@@ -95,6 +107,8 @@ export function useSpeech(keys: string, options: VoiceOptions) {
         await audio.play();
         if (!ticket.current()) return;
         setState({ id, phase: "playing", chunk: index + 1, total: chunks.length, source: "google" });
+        const next = chunks[index + 1];
+        if (next && ticket.current()) prepared = loadChunk(next).catch(() => null);
         if (!await completion) {
           if (ticket.current()) { stop(); toast.error("Não foi possível tocar o áudio."); }
           return;

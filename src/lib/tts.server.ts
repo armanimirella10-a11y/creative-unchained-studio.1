@@ -38,7 +38,7 @@ export async function handleTtsRequest(
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object")
     return new Response("Requisição de áudio inválida.", { status: 400 });
-  const input = body as { text?: unknown; keys?: unknown; voice?: unknown; keyOffset?: unknown };
+  const input = body as { text?: unknown; keys?: unknown; voice?: unknown; keyOffset?: unknown; keyPositions?: unknown };
   if (input.voice !== undefined && !isGoogleVoice(input.voice))
     return new Response("Voz inválida.", { status: 400 });
   const voice = isGoogleVoice(input.voice) ? input.voice : "Fenrir";
@@ -57,9 +57,15 @@ export async function handleTtsRequest(
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TTS_DEADLINE_MS)]);
   const offset = typeof input.keyOffset === "number" && Number.isSafeInteger(input.keyOffset) && input.keyOffset >= 0
     ? input.keyOffset % keys.length : 0;
+  const positions = Array.isArray(input.keyPositions)
+    ? [...new Set(input.keyPositions.filter((i): i is number => typeof i === "number" && Number.isSafeInteger(i) && i >= 0 && i < keys.length))].slice(0, 2)
+    : [offset, (offset + 1) % keys.length];
+  const failed: number[] = [];
+  const headers = () => ({ "X-TTS-Failed-Indices": failed.join(",") });
   const model = TTS_MODEL;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const keyIndex = (offset + attempt) % keys.length;
+      const keyIndex = positions[attempt];
+      if (keyIndex === undefined) continue;
       const key = keys[keyIndex];
       if (!key) continue;
       if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
@@ -89,6 +95,7 @@ export async function handleTtsRequest(
         );
         if (!res.ok) {
           lastError = `${model}: HTTP ${res.status}`;
+          if ([401, 403, 429].includes(res.status)) failed.push(keyIndex);
           await res.body?.cancel();
           if (res.status === 404) break; // mesmo modelo indisponível: não gastar outra chave
           continue;
@@ -103,7 +110,7 @@ export async function handleTtsRequest(
           continue;
         }
         const wav = pcmToWav(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
-        return new Response(wav, { headers: { "Content-Type": "audio/wav", "X-TTS-Key-Index": String(keyIndex) } });
+        return new Response(wav, { headers: { "Content-Type": "audio/wav", "X-TTS-Key-Index": String(keyIndex), ...headers() } });
       } catch {
         if (request.signal.aborted) return new Response("Reprodução cancelada.", { status: 499 });
         if (signal.aborted) return new Response(TIMEOUT_MESSAGE, { status: 408 });
@@ -111,5 +118,5 @@ export async function handleTtsRequest(
           "A conexão com o serviço de voz falhou ou demorou demais. Tente ouvir novamente.";
       }
     }
-  return new Response(lastError, { status: 424 });
+  return new Response(lastError, { status: 424, headers: headers() });
 }

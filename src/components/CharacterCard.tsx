@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { MessageSquareHeart } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export type Character = Tables<"characters">;
@@ -93,7 +94,7 @@ export function CharacterCard({ character }: { character: Character }) {
   }
 
   return (
-    <div className="group flex flex-col rounded-2xl border border-border/70 bg-card/60 p-5 transition-colors hover:border-primary/40">
+    <div className="group flex min-w-0 flex-col rounded-2xl border border-border/70 bg-card/60 p-5 transition-colors hover:border-primary/40">
       <div className="flex items-start gap-3">
         <CharacterAvatar character={character} />
         <div className="min-w-0">
@@ -117,15 +118,20 @@ export function CharacterCard({ character }: { character: Character }) {
         </div>
       )}
 
-      <div className="mt-5 flex gap-2">
-        <Button size="sm" className="flex-1" disabled={busy} onClick={() => void start()}>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button size="sm" className="min-w-0 flex-1" disabled={busy} onClick={() => void start()}>
           <MessageSquareHeart className="size-4" /> Conversar
         </Button>
-        <Button asChild size="sm" variant="ghost">
-          <Link to="/characters/$characterId" params={{ characterId: character.id }}>
-            Ver
-          </Link>
-        </Button>
+        <Dialog>
+          <DialogTrigger asChild><Button size="sm" variant="ghost">Ficha completa</Button></DialogTrigger>
+          <DialogContent className="max-h-[85dvh] overflow-y-auto">
+            <DialogHeader><DialogTitle>{character.name}</DialogTitle></DialogHeader>
+            {[ ["Personalidade", character.persona], ["Cenário", character.scenario], ["Saudação", character.greeting], ["Tags", character.tags.join(", ")] ].map(([label, content]) => (
+              <section key={label} className="space-y-2"><h3 className="font-medium">{label}</h3><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{content || "Não informado"}</p></section>
+            ))}
+            <Button asChild variant="outline"><Link to="/characters/$characterId" params={{ characterId: character.id }}>Abrir personagem</Link></Button>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

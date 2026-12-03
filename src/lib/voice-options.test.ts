@@ -27,6 +27,17 @@ describe("voice reading", () => {
   });
 });
 describe("single voice session and reuse", () => {
+  it("skips exhausted key positions and reaches later keys", () => {
+    const rotation = new VoiceKeyRotation();
+    rotation.failed([0, 1, 2], 1000);
+    expect(rotation.select(5, 1001)).toEqual([3, 4]);
+  });
+  it("retries exhausted keys after cooldown instead of permanently losing them", () => {
+    const rotation = new VoiceKeyRotation();
+    rotation.failed([0, 1], 1000);
+    expect(rotation.select(2, 1001)).toEqual([]);
+    expect(rotation.select(2, 61001)).toEqual([0, 1]);
+  });
   it("moves beyond failed key pairs without increasing the two-call budget", () => {
     const rotation = new VoiceKeyRotation();
     expect(rotation.reserve(5)).toBe(0);
