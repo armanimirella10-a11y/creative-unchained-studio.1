@@ -1,10 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { toast } from "sonner";
-import { MessageSquareHeart, Plus, Trash2 } from "lucide-react";
+import { MessageSquareHeart, Plus, Trash2, RotateCcw } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ConfirmDelete } from "@/components/ConfirmDelete";
+import { loadChats, moveChatToTrash, restoreChat, permanentlyDeleteChat } from "@/lib/chat-trash";
 
 export const Route = createFileRoute("/_authenticated/chat/")({
   head: () => ({
@@ -23,17 +27,12 @@ export const Route = createFileRoute("/_authenticated/chat/")({
 function ChatList() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [trashed, setTrashed] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["chats"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("chats")
-        .select("*")
-        .order("updated_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["chats", trashed],
+    queryFn: () => loadChats(trashed),
   });
 
   async function newBlankChat() {
@@ -51,13 +50,23 @@ function ChatList() {
     navigate({ to: "/chat/$chatId", params: { chatId: data.id } });
   }
 
-  async function remove(id: string) {
-    const { error } = await supabase.from("chats").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    void queryClient.invalidateQueries({ queryKey: ["chats"] });
+  async function changeChat(id: string, action: "trash" | "restore" | "delete") {
+    if (busyId) return;
+    setBusyId(id);
+    try {
+      if (action === "trash") await moveChatToTrash(id);
+      else if (action === "restore") await restoreChat(id);
+      else await permanentlyDeleteChat(id);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["chats"] }),
+        queryClient.invalidateQueries({ queryKey: ["chat", id] }),
+        queryClient.invalidateQueries({ queryKey: ["search-chats"] }),
+        queryClient.invalidateQueries({ queryKey: ["search-msgs"] }),
+      ]);
+      toast.success(action === "trash" ? "Conversa movida para a lixeira." : action === "restore" ? "Conversa restaurada." : "Conversa excluída definitivamente.");
+    } catch {
+      toast.error("Não foi possível alterar a conversa. Tente novamente.");
+    } finally { setBusyId(null); }
   }
 
   return (
@@ -69,7 +78,7 @@ function ChatList() {
             <h1 className="font-serif text-4xl tracking-tight">Suas conversas</h1>
             <p className="mt-2 text-muted-foreground">Continue de onde parou.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => void newBlankChat()}>
               <Plus className="size-4" /> Cena livre
             </Button>
@@ -81,19 +90,31 @@ function ChatList() {
           </div>
         </div>
 
-        {isLoading ? (
+        <Tabs value={trashed ? "trash" : "active"} onValueChange={(value) => setTrashed(value === "trash")} className="mt-6">
+          <TabsList>
+            <TabsTrigger value="active"><MessageSquareHeart className="mr-2 size-4" /> Conversas</TabsTrigger>
+            <TabsTrigger value="trash"><Trash2 className="mr-2 size-4" /> Lixeira</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        {isError ? (
+          <div className="mt-10 space-y-3">
+            <p className="text-muted-foreground">Não foi possível carregar suas conversas.</p>
+            <Button variant="secondary" onClick={() => void refetch()}>Tentar novamente</Button>
+          </div>
+        ) : isLoading ? (
           <p className="mt-10 text-sm text-muted-foreground">Carregando…</p>
         ) : (data?.length ?? 0) === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-border p-12 text-center">
-            <p className="text-muted-foreground">Nenhuma conversa ainda.</p>
-            <Button asChild className="mt-5">
+            <p className="text-muted-foreground">{trashed ? "Sua lixeira está vazia." : "Nenhuma conversa ainda."}</p>
+            {!trashed && <Button asChild className="mt-5">
               <Link to="/characters">Escolher um personagem</Link>
-            </Button>
+            </Button>}
           </div>
         ) : (
           <ul className="mt-8 divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/70">
-            {data!.map((chat) => (
-              <li key={chat.id} className="flex items-center gap-3 bg-card/40 px-5 py-4">
+            {(data ?? []).map((chat) => (
+              <li key={chat.id} className="flex items-center gap-2 bg-card/40 px-3 py-4 sm:gap-3 sm:px-5">
                 <Link
                   to="/chat/$chatId"
                   params={{ chatId: chat.id }}
@@ -104,14 +125,26 @@ function ChatList() {
                     {new Date(chat.updated_at).toLocaleString("pt-BR")}
                   </p>
                 </Link>
-                <Button
+                {trashed && <Button size="icon" variant="ghost" aria-label="Restaurar conversa" title="Restaurar conversa"
+                  disabled={busyId !== null} onClick={() => void changeChat(chat.id, "restore")}>
+                  <RotateCcw className="size-4" />
+                </Button>}
+                {trashed ? <ConfirmDelete title="Excluir conversa definitivamente?"
+                  description="Todas as mensagens desta conversa serão apagadas. Esta ação não pode ser desfeita."
+                  onConfirm={() => void changeChat(chat.id, "delete")}>
+                  <Button size="icon" variant="ghost" aria-label="Excluir definitivamente" title="Excluir definitivamente" disabled={busyId !== null}>
+                    <Trash2 className="size-4" />
+                  </Button>
+                </ConfirmDelete> : <Button
                   size="icon"
                   variant="ghost"
-                  aria-label="Excluir conversa"
-                  onClick={() => void remove(chat.id)}
+                  aria-label="Mover para a lixeira"
+                  title="Mover para a lixeira"
+                  disabled={busyId !== null}
+                  onClick={() => void changeChat(chat.id, "trash")}
                 >
                   <Trash2 className="size-4" />
-                </Button>
+                </Button>}
               </li>
             ))}
           </ul>

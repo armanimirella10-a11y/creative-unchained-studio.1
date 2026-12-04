@@ -107,6 +107,7 @@ export type Database = {
           character_id: string | null
           character_snapshot: Json | null
           created_at: string
+          deleted_at: string | null
           id: string
           title: string
           updated_at: string
@@ -117,6 +118,7 @@ export type Database = {
           character_id?: string | null
           character_snapshot?: Json | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           title?: string
           updated_at?: string
@@ -126,6 +128,7 @@ export type Database = {
           character_id?: string | null
           character_snapshot?: Json | null
           created_at?: string
+          deleted_at?: string | null
           id?: string
           title?: string
           updated_at?: string

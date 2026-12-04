@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { norm, parseDateQuery } from "@/lib/search-date";
+import { loadChats } from "@/lib/chat-trash";
 
 export const Route = createFileRoute("/_authenticated/search")({
   head: () => ({
@@ -28,8 +29,7 @@ function SearchPage() {
   const chats = useQuery({
     queryKey: ["search-chats"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("chats").select("id,title");
-      if (error) throw error;
+      const data = await loadChats(false);
       return new Map(data.map((c) => [c.id, c.title as string]));
     },
   });
@@ -57,6 +57,7 @@ function SearchPage() {
     const words = norm(date ? date.rest : q).split(" ").filter(Boolean);
     return msgs.data
       .filter((m) => {
+        if (!chats.data?.has(m.chat_id)) return false;
         if (date) {
           const t = new Date(m.created_at);
           if (t < date.from || t >= date.to) return false;
@@ -64,7 +65,7 @@ function SearchPage() {
         return words.every((w) => m.n.includes(w));
       })
       .slice(0, 200);
-  }, [q, msgs.data]);
+  }, [q, msgs.data, chats.data]);
 
   const snippet = (m: { content: string; n: string }) => {
     const w = norm(q).split(" ").find((x) => x && m.n.includes(x));

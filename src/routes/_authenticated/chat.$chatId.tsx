@@ -18,6 +18,8 @@ import { communityKey } from "@/lib/chat-fallback";
 import { useSpeech } from "@/hooks/use-speech";
 import { VoiceControls, VoicePlayer } from "@/components/VoiceControls";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { TrashedChat } from "@/components/TrashedChat";
+import { loadChatMessages } from "@/lib/chat-trash";
 
 export const Route = createFileRoute("/_authenticated/chat/$chatId")({
   head: () => ({
@@ -66,11 +68,7 @@ function ChatRoom() {
       const [{ data: chat, error: chatError }, { data: messages, error: msgError }, { data: profile }] =
         await Promise.all([
           supabase.from("chats").select("*").eq("id", chatId).maybeSingle(),
-          supabase
-            .from("chat_messages")
-            .select("*")
-            .eq("chat_id", chatId)
-            .order("created_at", { ascending: true }),
+          loadChatMessages(chatId).then((messages) => ({ data: messages, error: null })),
           supabase.from("profiles").select("*").maybeSingle(),
         ]);
       if (chatError) throw chatError;
@@ -91,6 +89,10 @@ function ChatRoom() {
         </Link>
       </div>
     );
+  }
+
+  if (data.chat.deleted_at) {
+    return <TrashedChat chatId={chatId} title={data.chat.title} messages={data.messages} />;
   }
 
   const initial: UIMessage[] = data.messages.map((m) => ({

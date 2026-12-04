@@ -22,3 +22,8 @@
 - [x] Chaves de voz visíveis com salvamento automático.
 - [x] Rotação econômica e preparação do próximo trecho durante reprodução.
 - [x] Reserva comunitária automática e testes do pacote (resposta real confirmada).
+
+## Lixeira de conversas
+- [x] Mover para a lixeira sem apagar mensagens, consultar histórico e restaurar.
+- [x] Excluir definitivamente apenas com confirmação; separar da lista e busca principais.
+- [x] Testar o ciclo completo com conversa de teste autenticada.

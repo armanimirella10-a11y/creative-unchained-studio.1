@@ -21,3 +21,5 @@
 - Track failed TTS key positions for a short session cooldown, never credentials; this skips known quota failures while keeping two calls per chunk.
 - Use the shared community fallback selector in every chat generation path and respect explicit opt-out; new sessions get the anonymous reserve consistently.
 - Discover live community models and cap fallback output/context to advertised capacity; generic model IDs fail and community workers have smaller limits.
+- Use nullable chat deletion dates for recoverable trash, render trashed chats read-only, and guard permanent deletion by trash membership; this preserves history until explicit confirmation.
+- Paginate chat and message reads with deterministic ordering; this avoids hiding saved history beyond the data API row limit.
