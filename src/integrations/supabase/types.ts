@@ -30,6 +30,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accent?: string | null
           avatar_url?: string | null
@@ -64,7 +65,7 @@ export type Database = {
       }
       chat_messages: {
         Row: {
-          alternatives: Json
+          alternatives: NonNullable<Json>
           chat_id: string
           content: string
           created_at: string
@@ -72,8 +73,9 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          alternatives?: Json
+          alternatives?: NonNullable<Json>
           chat_id: string
           content?: string
           created_at?: string
@@ -82,7 +84,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          alternatives?: Json
+          alternatives?: NonNullable<Json>
           chat_id?: string
           content?: string
           created_at?: string
@@ -110,6 +112,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           character_id?: string | null
           character_snapshot?: Json | null
@@ -159,12 +162,13 @@ export type Database = {
           updated_at: string
           user_persona: string | null
           voice_enabled: boolean
-          voice_examples: Json
+          voice_examples: NonNullable<Json>
           voice_source_chat: string | null
           voice_source_label: string | null
           voice_style: string | null
           voice_trained_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -185,7 +189,7 @@ export type Database = {
           updated_at?: string
           user_persona?: string | null
           voice_enabled?: boolean
-          voice_examples?: Json
+          voice_examples?: NonNullable<Json>
           voice_source_chat?: string | null
           voice_source_label?: string | null
           voice_style?: string | null
@@ -211,7 +215,7 @@ export type Database = {
           updated_at?: string
           user_persona?: string | null
           voice_enabled?: boolean
-          voice_examples?: Json
+          voice_examples?: NonNullable<Json>
           voice_source_chat?: string | null
           voice_source_label?: string | null
           voice_style?: string | null
@@ -232,6 +236,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deleted_at?: string | null
@@ -269,6 +274,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
