@@ -48,19 +48,41 @@ export function AppearanceControls() {
         <span>Escuro</span>
       </div>
     </div>
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-      <div className="space-y-0.5">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <Eye className="size-4" />
-          <span>Conforto ocular (Madrugada)</span>
+    <div className="space-y-3 rounded-lg border border-border p-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Eye className="size-4" />
+            <span>Conforto ocular (Madrugada)</span>
+          </div>
+          <p className="text-xs text-muted-foreground">Filtro âmbar quente regulável para reduzir o cansaço visual.</p>
         </div>
-        <p className="text-xs text-muted-foreground">Filtro âmbar quente para reduzir o cansaço visual.</p>
+        <Switch
+          checked={isComfort}
+          onCheckedChange={(comfortMode) => updateAppearance({ comfortMode })}
+          aria-label="Alternar conforto ocular para madrugada"
+        />
       </div>
-      <Switch
-        checked={isComfort}
-        onCheckedChange={(comfortMode) => updateAppearance({ comfortMode })}
-        aria-label="Alternar conforto ocular para madrugada"
-      />
+
+      {isComfort && (
+        <div className="space-y-2 border-t border-border/50 pt-3">
+          <div className="flex justify-between text-xs text-muted-foreground">
+            <span>Intensidade do filtro</span>
+            <span>{preferences.comfortIntensity ?? 40}%</span>
+          </div>
+          <Slider
+            aria-label="Intensidade do filtro de conforto"
+            min={10}
+            max={90}
+            step={5}
+            value={[preferences.comfortIntensity ?? 40]}
+            onValueChange={(values) => {
+              const comfortIntensity = values[0];
+              if (comfortIntensity !== undefined) updateAppearance({ comfortIntensity });
+            }}
+          />
+        </div>
+      )}
     </div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Temas">
       {THEMES.map((theme) => <Button key={theme.id} variant="outline" type="button"
