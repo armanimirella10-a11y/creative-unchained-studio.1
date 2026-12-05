@@ -471,3 +471,63 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
 }
 
 /* Modo claro / escuro aplicado sobre o tema ativo */
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --background: color-mix(in oklab, var(--theme-bg, oklch(0.16 0.014 285)) 35%, #0d0a12);
+  --foreground: color-mix(in oklab, var(--theme-ink, oklch(0.95 0.006 285)) 70%, #ffffff);
+  --card: color-mix(in oklab, var(--theme-card, oklch(0.2 0.016 285)) 45%, #14101d);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: color-mix(in oklab, var(--theme-secondary, oklch(0.26 0.02 285)) 50%, #1a1526);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 70%, var(--background));
+  --border: color-mix(in oklab, var(--theme-border, oklch(0.29 0.018 285)) 60%, #30263f);
+  --input: var(--border);
+  --surface: var(--card);
+  --surface-2: var(--secondary);
+  --bubble-user: color-mix(in oklab, var(--theme-primary) 32%, #140d1c);
+  --bubble-assistant: color-mix(in oklab, var(--theme-card) 60%, #181320);
+}
+
+html[data-mode="light"] {
+  color-scheme: light;
+  --background: color-mix(in oklab, var(--theme-bg, oklch(0.97 0.01 285)) 85%, white);
+  --foreground: color-mix(in oklab, var(--theme-ink, oklch(0.22 0.02 285)) 90%, black);
+  --card: color-mix(in oklab, var(--theme-card, oklch(0.99 0.008 285)) 88%, white);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --secondary: color-mix(in oklab, var(--theme-secondary, oklch(0.91 0.015 285)) 82%, white);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: color-mix(in oklab, var(--foreground) 72%, var(--background));
+  --border: color-mix(in oklab, var(--theme-border, oklch(0.75 0.02 285)) 75%, black 15%);
+  --input: var(--border);
+  --surface: var(--card);
+  --surface-2: var(--secondary);
+}
+
+html[data-mode="dark"] body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+html[data-mode="light"] body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* Filtro de Conforto Ocular / Madrugada (âmbar ajustável pelo slider) */
+html[data-comfort="true"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+  background-color: #ff9800;
+  mix-blend-mode: multiply;
+  opacity: var(--comfort-opacity, 0.4);
+  transition: opacity 0.15s ease;
+}
