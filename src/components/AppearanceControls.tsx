@@ -1,15 +1,32 @@
-import { Palette, RotateCcw, Check } from "lucide-react";
+import { Palette, RotateCcw, Check, Sun, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import { THEMES, selectTheme, type Appearance } from "@/lib/appearance";
+import { THEMES, selectTheme, selectMode, type Appearance } from "@/lib/appearance";
 import { restoreAppearance, updateAppearance, useAppearance } from "@/hooks/use-appearance";
 
 export function AppearanceControls() {
   const preferences = useAppearance();
+  const isDark = preferences.mode === "dark";
+
   return <div className="space-y-5">
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+      <div className="flex items-center gap-2 text-sm font-medium">
+        {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+        <span>Modo {isDark ? "escuro" : "claro"}</span>
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span>Claro</span>
+        <Switch
+          checked={isDark}
+          onCheckedChange={(checked) => updateAppearance(selectMode(preferences, checked ? "dark" : "light"))}
+          aria-label="Alternar modo escuro"
+        />
+        <span>Escuro</span>
+      </div>
+    </div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Temas">
       {THEMES.map((theme) => <Button key={theme.id} variant="outline" type="button"
         aria-label={theme.name} aria-pressed={preferences.theme === theme.id}
