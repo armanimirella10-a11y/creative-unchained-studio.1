@@ -12,17 +12,39 @@ export const THEMES = [
   { id: "carnival", name: "Carnaval", mark: "✺" },
   { id: "june", name: "Festa Junina", mark: "⚑" },
 ] as const;
+
 export type ThemeId = (typeof THEMES)[number]["id"];
+
 export type Appearance = {
   theme: ThemeId;
   mode: "dark" | "light";
+  comfortMode: boolean;
   automatic: boolean;
   font: "auto" | "original" | "pixel" | "serif" | "mono";
   bubbles: "auto" | "original" | "rounded" | "pixel" | "minimal";
   textSize: number;
 };
-export const DEFAULT_APPEARANCE: Appearance = { theme: "y2k", mode: "light", automatic: true, font: "auto", bubbles: "auto", textSize: 16 };
-export const ORIGINAL_APPEARANCE: Appearance = { theme: "original", mode: "light", automatic: false, font: "original", bubbles: "original", textSize: 16 };
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  theme: "y2k",
+  mode: "light",
+  comfortMode: false,
+  automatic: true,
+  font: "auto",
+  bubbles: "auto",
+  textSize: 16,
+};
+
+export const ORIGINAL_APPEARANCE: Appearance = {
+  theme: "original",
+  mode: "light",
+  comfortMode: false,
+  automatic: false,
+  font: "original",
+  bubbles: "original",
+  textSize: 16,
+};
+
 export const APPEARANCE_KEY = "lumen-appearance-v1";
 
 export function normalizeAppearance(value: unknown): Appearance {
@@ -31,19 +53,34 @@ export function normalizeAppearance(value: unknown): Appearance {
   return {
     theme: THEMES.find((t) => t.id === v["theme"])?.id ?? DEFAULT_APPEARANCE.theme,
     mode: v["mode"] === "dark" || v["mode"] === "light" ? v["mode"] : DEFAULT_APPEARANCE.mode,
+    comfortMode: typeof v["comfortMode"] === "boolean" ? v["comfortMode"] : false,
     automatic: typeof v["automatic"] === "boolean" ? v["automatic"] : true,
-    font: ["auto", "original", "pixel", "serif", "mono"].includes(String(v["font"])) ? v["font"] as Appearance["font"] : "auto",
-    bubbles: ["auto", "original", "rounded", "pixel", "minimal"].includes(String(v["bubbles"])) ? v["bubbles"] as Appearance["bubbles"] : "auto",
-    textSize: typeof v["textSize"] === "number" && Number.isFinite(v["textSize"]) ? Math.min(22, Math.max(14, v["textSize"])) : 16,
+    font: ["auto", "original", "pixel", "serif", "mono"].includes(String(v["font"]))
+      ? (v["font"] as Appearance["font"])
+      : "auto",
+    bubbles: ["auto", "original", "rounded", "pixel", "minimal"].includes(String(v["bubbles"]))
+      ? (v["bubbles"] as Appearance["bubbles"])
+      : "auto",
+    textSize:
+      typeof v["textSize"] === "number" && Number.isFinite(v["textSize"])
+        ? Math.min(22, Math.max(14, v["textSize"]))
+        : 16,
   };
 }
 
 // Gregorian Easter; Carnival Tuesday is 47 days before Easter.
 export function carnivalDate(year: number): Date {
-  const a = year % 19, b = Math.floor(year / 100), c = year % 100;
-  const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
-  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
-  const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const a = year % 19,
+    b = Math.floor(year / 100),
+    c = year % 100;
+  const d = Math.floor(b / 4),
+    e = b % 4,
+    f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4),
+    k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7;
   const m = Math.floor((a + 11 * h + 22 * l) / 451);
   const month = Math.floor((h + l - 7 * m + 114) / 31);
   const day = ((h + l - 7 * m + 114) % 31) + 1;
@@ -54,22 +91,29 @@ export function carnivalDate(year: number): Date {
 
 export function seasonalTheme(date: Date): ThemeId | null {
   if (!Number.isFinite(date.getTime())) return null;
-  const month = date.getMonth(), day = date.getDate();
+  const month = date.getMonth(),
+    day = date.getDate();
   if (month === 11) return "christmas";
   if (month === 9 && day >= 24) return "bloody";
   if (month === 5) return "june";
   const carnival = carnivalDate(date.getFullYear());
-  const start = new Date(carnival), end = new Date(carnival);
-  start.setDate(start.getDate() - 3); start.setHours(0, 0, 0, 0);
-  end.setDate(end.getDate() + 1); end.setHours(23, 59, 59, 999);
+  const start = new Date(carnival),
+    end = new Date(carnival);
+  start.setDate(start.getDate() - 3);
+  start.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 1);
+  end.setHours(23, 59, 59, 999);
   return date >= start && date <= end ? "carnival" : null;
 }
+
 export function activeTheme(preferences: Appearance, date: Date): ThemeId {
   return (preferences.automatic ? seasonalTheme(date) : null) ?? preferences.theme;
 }
+
 export function selectTheme(preferences: Appearance, theme: ThemeId): Appearance {
   return { ...preferences, theme, automatic: false };
 }
+
 export function selectMode(preferences: Appearance, mode: "dark" | "light"): Appearance {
   return { ...preferences, mode };
 }
