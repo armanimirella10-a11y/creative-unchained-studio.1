@@ -16,6 +16,7 @@ export function restoreAppearance() { updateAppearance(ORIGINAL_APPEARANCE); }
 function applyAppearance() {
   const root = document.documentElement;
   root.dataset["appearance"] = activeTheme(snapshot, new Date());
+  root.dataset["mode"] = snapshot.mode;
   root.dataset["readingFont"] = snapshot.font;
   root.dataset["bubbles"] = snapshot.bubbles;
   root.style.setProperty("--reading-size", `${snapshot.textSize}px`);
