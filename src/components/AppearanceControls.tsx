@@ -1,4 +1,4 @@
-import { Palette, RotateCcw, Check, Sun, Moon } from "lucide-react";
+import { Palette, RotateCcw, Check, Sun, Moon, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -7,9 +7,30 @@ import { Slider } from "@/components/ui/slider";
 import { THEMES, selectTheme, selectMode, type Appearance } from "@/lib/appearance";
 import { restoreAppearance, updateAppearance, useAppearance } from "@/hooks/use-appearance";
 
+export function ComfortModeButton() {
+  const preferences = useAppearance();
+  const active = Boolean(preferences.comfortMode);
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={active ? "secondary" : "ghost"}
+      onClick={() => updateAppearance({ comfortMode: !active })}
+      aria-label="Conforto ocular para madrugada"
+      title={active ? "Desativar conforto ocular" : "Ativar conforto ocular (luz âmbar noturna)"}
+      className={active ? "bg-amber-950/60 text-amber-200 border border-amber-800/60" : ""}
+    >
+      <Eye className="size-4" />
+      <span className="hidden sm:inline">Madrugada</span>
+    </Button>
+  );
+}
+
 export function AppearanceControls() {
   const preferences = useAppearance();
   const isDark = preferences.mode === "dark";
+  const isComfort = Boolean(preferences.comfortMode);
 
   return <div className="space-y-5">
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
@@ -26,6 +47,20 @@ export function AppearanceControls() {
         />
         <span>Escuro</span>
       </div>
+    </div>
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+      <div className="space-y-0.5">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          <Eye className="size-4" />
+          <span>Conforto ocular (Madrugada)</span>
+        </div>
+        <p className="text-xs text-muted-foreground">Filtro âmbar quente para reduzir o cansaço visual.</p>
+      </div>
+      <Switch
+        checked={isComfort}
+        onCheckedChange={(comfortMode) => updateAppearance({ comfortMode })}
+        aria-label="Alternar conforto ocular para madrugada"
+      />
     </div>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Temas">
       {THEMES.map((theme) => <Button key={theme.id} variant="outline" type="button"
