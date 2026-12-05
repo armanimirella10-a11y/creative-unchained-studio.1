@@ -15,13 +15,14 @@ export const THEMES = [
 export type ThemeId = (typeof THEMES)[number]["id"];
 export type Appearance = {
   theme: ThemeId;
+  mode: "dark" | "light";
   automatic: boolean;
   font: "auto" | "original" | "pixel" | "serif" | "mono";
   bubbles: "auto" | "original" | "rounded" | "pixel" | "minimal";
   textSize: number;
 };
-export const DEFAULT_APPEARANCE: Appearance = { theme: "y2k", automatic: true, font: "auto", bubbles: "auto", textSize: 16 };
-export const ORIGINAL_APPEARANCE: Appearance = { theme: "original", automatic: false, font: "original", bubbles: "original", textSize: 16 };
+export const DEFAULT_APPEARANCE: Appearance = { theme: "y2k", mode: "light", automatic: true, font: "auto", bubbles: "auto", textSize: 16 };
+export const ORIGINAL_APPEARANCE: Appearance = { theme: "original", mode: "light", automatic: false, font: "original", bubbles: "original", textSize: 16 };
 export const APPEARANCE_KEY = "lumen-appearance-v1";
 
 export function normalizeAppearance(value: unknown): Appearance {
@@ -29,6 +30,7 @@ export function normalizeAppearance(value: unknown): Appearance {
   const v = value as Record<string, unknown>;
   return {
     theme: THEMES.find((t) => t.id === v["theme"])?.id ?? DEFAULT_APPEARANCE.theme,
+    mode: v["mode"] === "dark" || v["mode"] === "light" ? v["mode"] : DEFAULT_APPEARANCE.mode,
     automatic: typeof v["automatic"] === "boolean" ? v["automatic"] : true,
     font: ["auto", "original", "pixel", "serif", "mono"].includes(String(v["font"])) ? v["font"] as Appearance["font"] : "auto",
     bubbles: ["auto", "original", "rounded", "pixel", "minimal"].includes(String(v["bubbles"])) ? v["bubbles"] as Appearance["bubbles"] : "auto",
@@ -67,4 +69,7 @@ export function activeTheme(preferences: Appearance, date: Date): ThemeId {
 }
 export function selectTheme(preferences: Appearance, theme: ThemeId): Appearance {
   return { ...preferences, theme, automatic: false };
+}
+export function selectMode(preferences: Appearance, mode: "dark" | "light"): Appearance {
+  return { ...preferences, mode };
 }
