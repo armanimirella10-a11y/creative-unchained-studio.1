@@ -491,20 +491,20 @@ html[data-mode="dark"] {
   --bubble-assistant: color-mix(in oklab, var(--theme-card) 68%, #161320);
 }
 
-/* Modo claro com leitura nítida e sem aspecto acinzentado/lavado */
+/* Modo claro com alto contraste e leitura nítida */
 html[data-mode="light"] {
   color-scheme: light;
-  --background: color-mix(in oklab, var(--theme-bg, oklch(0.97 0.01 285)) 88%, #ffffff);
-  --foreground: color-mix(in oklab, var(--theme-ink, oklch(0.2 0.02 285)) 45%, #121016);
-  --card: color-mix(in oklab, var(--theme-card, oklch(0.99 0.008 285)) 92%, #ffffff);
-  --card-foreground: var(--foreground);
+  --background: color-mix(in oklab, var(--theme-bg, oklch(0.97 0.01 285)) 75%, #ffffff);
+  --foreground: #141218;
+  --card: color-mix(in oklab, var(--theme-card, oklch(0.99 0.008 285)) 85%, #ffffff);
+  --card-foreground: #141218;
   --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --secondary: color-mix(in oklab, var(--theme-secondary, oklch(0.91 0.015 285)) 84%, #ffffff);
-  --secondary-foreground: var(--foreground);
+  --popover-foreground: #141218;
+  --secondary: color-mix(in oklab, var(--theme-secondary, oklch(0.91 0.015 285)) 80%, #f4f2f7);
+  --secondary-foreground: #141218;
   --muted: var(--secondary);
-  --muted-foreground: color-mix(in oklab, var(--foreground) 74%, var(--background));
-  --border: color-mix(in oklab, var(--theme-border, oklch(0.75 0.02 285)) 78%, #1b1722);
+  --muted-foreground: #4a4554;
+  --border: color-mix(in oklab, var(--theme-border, oklch(0.75 0.02 285)) 65%, #2a2433);
   --input: var(--border);
   --surface: var(--card);
   --surface-2: var(--secondary);
@@ -531,4 +531,8 @@ html[data-comfort="true"]::after {
   mix-blend-mode: multiply;
   opacity: calc(var(--comfort-opacity, 0.4) * 0.45);
   transition: opacity 0.15s ease;
+}
+
+html[data-comfort="true"][data-mode="light"]::after {
+  opacity: calc(var(--comfort-opacity, 0.4) * 0.25);
 }
