@@ -1,0 +1,61 @@
+import { Palette, RotateCcw, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
+import { THEMES, selectTheme, type Appearance } from "@/lib/appearance";
+import { restoreAppearance, updateAppearance, useAppearance } from "@/hooks/use-appearance";
+
+export function AppearanceControls() {
+  const preferences = useAppearance();
+  return <div className="space-y-5">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Temas">
+      {THEMES.map((theme) => <Button key={theme.id} variant="outline" type="button"
+        aria-label={theme.name} aria-pressed={preferences.theme === theme.id}
+        onClick={() => updateAppearance(selectTheme(preferences, theme.id))}
+        className="theme-choice h-auto min-h-24 min-w-0 flex-col items-stretch gap-2 whitespace-normal p-2 text-left">
+        <span data-appearance={theme.id} className="theme-swatch flex h-12 items-center justify-between rounded border px-3" aria-hidden="true">
+          <span className="text-xl">{theme.mark}</span>
+          <span className="flex gap-1"><span className="swatch-user h-4 w-7 rounded" /><span className="swatch-assistant h-4 w-7 rounded" /></span>
+        </span>
+        <span className="flex items-center justify-between gap-1 text-xs leading-snug">{theme.name}{preferences.theme === theme.id && <Check className="size-3 shrink-0" />}</span>
+      </Button>)}
+    </div>
+    <div className="space-y-2 border-y border-border py-4">
+      <label className="flex items-center justify-between gap-3 text-sm">
+        Temas comemorativos automáticos
+        <Switch checked={preferences.automatic} onCheckedChange={(automatic) => updateAppearance({ automatic })} aria-label="Temas comemorativos automáticos" />
+      </label>
+      <p className="text-xs text-muted-foreground">Natal: dezembro · Halloween: 24–31/10 · Festa Junina: junho · Carnaval: sábado até quarta-feira de Cinzas.</p>
+    </div>
+    <div className="grid grid-cols-2 gap-3">
+      <label className="space-y-2 text-sm">Fonte
+        <Select value={preferences.font} onValueChange={(font) => updateAppearance({ font: font as Appearance["font"] })}>
+          <SelectTrigger aria-label="Fonte"><SelectValue /></SelectTrigger>
+          <SelectContent>{[["auto", "Do tema"], ["original", "Original"], ["pixel", "Pixel retrô"], ["serif", "Literária"], ["mono", "Máquina de escrever"]].map(([id, name]) => <SelectItem key={id} value={id ?? "auto"}>{name}</SelectItem>)}</SelectContent>
+        </Select>
+      </label>
+      <label className="space-y-2 text-sm">Balões
+        <Select value={preferences.bubbles} onValueChange={(bubbles) => updateAppearance({ bubbles: bubbles as Appearance["bubbles"] })}>
+          <SelectTrigger aria-label="Balões"><SelectValue /></SelectTrigger>
+          <SelectContent>{[["auto", "Do tema"], ["original", "Original"], ["rounded", "Arredondados"], ["pixel", "Janela pixel"], ["minimal", "Sem balão"]].map(([id, name]) => <SelectItem key={id} value={id ?? "auto"}>{name}</SelectItem>)}</SelectContent>
+        </Select>
+      </label>
+    </div>
+    <div className="space-y-3"><div className="flex justify-between text-sm"><span>Tamanho do texto</span><span>{preferences.textSize} px</span></div>
+      <Slider aria-label="Tamanho do texto" min={14} max={22} step={1} value={[preferences.textSize]} onValueChange={(values) => { const textSize = values[0]; if (textSize !== undefined) updateAppearance({ textSize }); }} />
+    </div>
+    <div className="appearance-preview space-y-3 border-y border-border py-5" aria-label="Prévia da conversa">
+      <div className="chat-bubble chat-bubble-user ml-auto max-w-[85%] px-4 py-3">Que bom te encontrar por aqui! ♡</div>
+      <div className="chat-bubble chat-bubble-assistant mr-auto max-w-[90%] px-4 py-3">Eu estava esperando por você.</div>
+    </div>
+    <Button type="button" variant="secondary" onClick={restoreAppearance} className="w-full"><RotateCcw className="size-4" /> Voltar ao original</Button>
+  </div>;
+}
+
+export function AppearanceDialog() {
+  return <Dialog><DialogTrigger asChild><Button variant="ghost" size="sm" aria-label="Aparência" title="Cores, fontes e balões"><Palette className="size-4" /> Aparência</Button></DialogTrigger>
+    <DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>Aparência</DialogTitle></DialogHeader><AppearanceControls /></DialogContent>
+  </Dialog>;
+}

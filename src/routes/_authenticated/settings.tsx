@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { VoiceControls } from "@/components/VoiceControls";
+import { AppearanceControls } from "@/components/AppearanceControls";
 import { useVoiceOptions } from "@/hooks/use-voice-options";
 import { useSpeech } from "@/hooks/use-speech";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -177,6 +178,10 @@ function SettingsPage() {
           Escolha suas preferências de escrita e voz.
         </p>
 
+        <section aria-label="Aparência" className="mt-8 space-y-5 border-y border-border py-6">
+          <h2 className="font-serif text-2xl">Aparência</h2>
+          <AppearanceControls />
+        </section>
         <section aria-label="Voz e leitura" className="mt-8 space-y-5 border-y border-border py-6">
           <h2 className="font-serif text-2xl">Voz e leitura</h2>
           <VoiceControls options={voiceOptions} update={updateVoiceOptions} state={speech.state} stop={speech.stop}

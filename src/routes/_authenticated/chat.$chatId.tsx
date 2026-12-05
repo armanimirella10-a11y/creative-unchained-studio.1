@@ -19,6 +19,7 @@ import { useSpeech } from "@/hooks/use-speech";
 import { VoiceControls, VoicePlayer } from "@/components/VoiceControls";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { TrashedChat } from "@/components/TrashedChat";
+import { AppearanceDialog } from "@/components/AppearanceControls";
 import { loadChatMessages } from "@/lib/chat-trash";
 
 export const Route = createFileRoute("/_authenticated/chat/$chatId")({
@@ -837,7 +838,8 @@ function ChatSurface({
       </header>
 
       <div className="shrink-0 border-b border-border/60 px-4 py-1">
-        <div className="mx-auto flex max-w-3xl justify-end">
+        <div className="mx-auto flex max-w-3xl justify-end gap-1">
+          <AppearanceDialog />
           <Dialog>
             <DialogTrigger asChild>
               <Button size="sm" variant="ghost" aria-label="Voz e leitura"><SlidersHorizontal className="size-4" /> Voz e leitura</Button>
@@ -876,10 +878,10 @@ function ChatSurface({
                   <div
                     className={
                       m.role === "user"
-                        ? "max-w-[85%] rounded-2xl rounded-br-sm bg-primary/15 px-4 py-3 text-foreground"
+                        ? "chat-bubble chat-bubble-user max-w-[85%] rounded-2xl rounded-br-sm bg-primary/15 px-4 py-3 text-foreground"
                         : isFallback(m)
                           ? "prose-story max-w-[92%] rounded-2xl rounded-bl-sm border border-amber-500/30 bg-amber-500/10 px-5 py-4"
-                          : "prose-story max-w-[92%] rounded-2xl rounded-bl-sm bg-card/60 px-5 py-4"
+                          : "chat-bubble chat-bubble-assistant prose-story max-w-[92%] rounded-2xl rounded-bl-sm bg-card/60 px-5 py-4"
                     }
                   >
                     <ReactMarkdown>{textOf(m)}</ReactMarkdown>
