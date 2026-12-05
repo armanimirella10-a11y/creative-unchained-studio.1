@@ -470,69 +470,61 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
   box-shadow: none;
 }
 
-/* Modo escuro com contraste nítido preservando o matiz do tema */
+/* Modo escuro com alto contraste e leitura nítida */
 html[data-mode="dark"] {
   color-scheme: dark;
-  --background: color-mix(in oklab, var(--theme-bg, oklch(0.16 0.014 285)) 42%, #09080d);
-  --foreground: color-mix(in oklab, var(--theme-ink, oklch(0.96 0.006 285)) 25%, #fcfbfa);
-  --card: color-mix(in oklab, var(--theme-card, oklch(0.2 0.016 285)) 52%, #110f18);
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --secondary: color-mix(in oklab, var(--theme-secondary, oklch(0.26 0.02 285)) 58%, #171422);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--secondary);
-  --muted-foreground: color-mix(in oklab, var(--foreground) 72%, var(--background));
-  --border: color-mix(in oklab, var(--theme-border, oklch(0.29 0.018 285)) 72%, #3a324d);
-  --input: var(--border);
-  --surface: var(--card);
-  --surface-2: var(--secondary);
-  --bubble-user: color-mix(in oklab, var(--theme-primary) 34%, #15101d);
-  --bubble-assistant: color-mix(in oklab, var(--theme-card) 68%, #161320);
+  --background: #120f18;
+  --foreground: #f6f4f9;
+  --card: #1a1624;
+  --card-foreground: #f6f4f9;
+  --popover: #1a1624;
+  --popover-foreground: #f6f4f9;
+  --secondary: #241f31;
+  --secondary-foreground: #f6f4f9;
+  --muted: #241f31;
+  --muted-foreground: #b8b0c8;
+  --border: #38304a;
+  --input: #38304a;
+  --surface: #1a1624;
+  --surface-2: #241f31;
+  --bubble-user: color-mix(in oklab, var(--theme-primary, #a855f7) 35%, #161120);
+  --bubble-assistant: #1e192a;
 }
 
 /* Modo claro com alto contraste e leitura nítida */
 html[data-mode="light"] {
   color-scheme: light;
-  --background: color-mix(in oklab, var(--theme-bg, oklch(0.97 0.01 285)) 75%, #ffffff);
+  --background: #faf8fc;
   --foreground: #141218;
-  --card: color-mix(in oklab, var(--theme-card, oklch(0.99 0.008 285)) 85%, #ffffff);
+  --card: #ffffff;
   --card-foreground: #141218;
-  --popover: var(--card);
+  --popover: #ffffff;
   --popover-foreground: #141218;
-  --secondary: color-mix(in oklab, var(--theme-secondary, oklch(0.91 0.015 285)) 80%, #f4f2f7);
+  --secondary: #f1eef6;
   --secondary-foreground: #141218;
-  --muted: var(--secondary);
-  --muted-foreground: #4a4554;
-  --border: color-mix(in oklab, var(--theme-border, oklch(0.75 0.02 285)) 65%, #2a2433);
-  --input: var(--border);
-  --surface: var(--card);
-  --surface-2: var(--secondary);
+  --muted: #f1eef6;
+  --muted-foreground: #474252;
+  --border: #d5cedf;
+  --input: #d5cedf;
+  --surface: #ffffff;
+  --surface-2: #f1eef6;
+  --bubble-user: color-mix(in oklab, var(--theme-primary, #9333ea) 18%, #ffffff);
+  --bubble-assistant: #ffffff;
 }
 
-html[data-mode="dark"] body {
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
+html[data-mode="dark"] body,
 html[data-mode="light"] body {
   background-color: var(--background);
   color: var(--foreground);
 }
 
-/* Filtro de Conforto Ocular / Madrugada (calor âmbar suave sem apagar o contraste) */
+/* Filtro de Conforto Ocular / Madrugada (calor âmbar regulável sem apagar o contraste) */
 html[data-comfort="true"]::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 99999;
-  background-color: #ffad42;
-  mix-blend-mode: multiply;
-  opacity: calc(var(--comfort-opacity, 0.4) * 0.45);
-  transition: opacity 0.15s ease;
-}
-
-html[data-comfort="true"][data-mode="light"]::after {
-  opacity: calc(var(--comfort-opacity, 0.4) * 0.25);
+  background-color: rgba(255, 168, 52, calc(var(--comfort-opacity, 0.4) * 0.24));
+  transition: background-color 0.15s ease;
 }
