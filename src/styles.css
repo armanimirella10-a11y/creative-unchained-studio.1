@@ -517,30 +517,22 @@ html[data-mode="light"] body {
   color: var(--foreground);
 }
 
-/* Modo Madrugada & Conforto Ocular (filtro noturno âmbar sem luz azul) */
+/* Modo Madrugada Adaptativo: amorna e descansa a visão respeitando o tema ativo */
 html[data-comfort="true"] {
   color-scheme: dark;
-  --background: #14110e !important;
-  --foreground: #dfd5c2 !important;
-  --card: #1c1712 !important;
-  --card-foreground: #dfd5c2 !important;
-  --popover: #1c1712 !important;
-  --popover-foreground: #dfd5c2 !important;
-  --secondary: #272019 !important;
-  --secondary-foreground: #eae2d3 !important;
-  --muted: #272019 !important;
-  --muted-foreground: #a0917c !important;
-  --border: #382c20 !important;
-  --input: #231c15 !important;
-  --bubble-user: #3a2b1c !important;
-  --bubble-assistant: #1f1913 !important;
+  --background: color-mix(in oklab, var(--background) 72%, #120e0b);
+  --card: color-mix(in oklab, var(--card) 75%, #18130e);
+  --popover: color-mix(in oklab, var(--popover) 75%, #18130e);
+  --foreground: color-mix(in oklab, var(--foreground) 70%, #eadcc7);
+  --card-foreground: color-mix(in oklab, var(--card-foreground) 70%, #eadcc7);
+  --secondary: color-mix(in oklab, var(--secondary) 75%, #241c15);
+  --muted-foreground: color-mix(in oklab, var(--muted-foreground) 70%, #a89882);
+  --border: color-mix(in oklab, var(--border) 65%, #34261a);
+  --bubble-user: color-mix(in oklab, var(--bubble-user) 75%, #2a1c12);
+  --bubble-assistant: color-mix(in oklab, var(--bubble-assistant) 80%, #17120d);
 }
 
 html[data-comfort="true"] body {
-  background-color: var(--background) !important;
-  color: var(--foreground) !important;
-}
-
-html[data-comfort="true"] .chat-bubble {
-  border-color: #3d3023 !important;
+  background-color: var(--background);
+  color: var(--foreground);
 }
