@@ -209,8 +209,11 @@
   --bubble-shadow: none;
 }
 [data-appearance="original"] {
+  --muted: oklch(0.24 0.016 285);
   --muted-foreground: oklch(0.68 0.014 285);
   --accent: oklch(0.3 0.045 300);
+  --surface: oklch(0.19 0.015 285);
+  --surface-2: oklch(0.23 0.018 285);
   --bubble-user: color-mix(in oklab, var(--primary) 15%, transparent);
   --bubble-assistant: color-mix(in oklab, var(--card) 60%, transparent);
   --bubble-radius: 16px;
@@ -365,9 +368,9 @@ html[data-reading-font="original"] { --reading-font: var(--font-sans); }
 html[data-reading-font="pixel"] { --reading-font: "Pixelify Sans", ui-monospace, monospace; }
 html[data-reading-font="serif"] { --reading-font: var(--font-serif); }
 html[data-reading-font="mono"] { --reading-font: ui-monospace, monospace; }
-html[data-bubbles="rounded"] .chat-bubble { border-radius: 20px; box-shadow: none; }
-html[data-bubbles="pixel"] .chat-bubble { border: 2px solid var(--border); border-radius: 2px; box-shadow: 3px 3px 0 var(--border); }
-html[data-bubbles="original"] .chat-bubble { border: none; border-radius: 16px; box-shadow: none; }
-html[data-bubbles="original"] .chat-bubble-user { border-bottom-right-radius: 2px; }
-html[data-bubbles="original"] .chat-bubble-assistant { border-bottom-left-radius: 2px; }
-html[data-bubbles="minimal"] .chat-bubble { background: transparent; border: none; border-radius: 0; box-shadow: none; }
+html[data-appearance][data-bubbles="rounded"] .chat-bubble { border-radius: 20px; box-shadow: none; }
+html[data-appearance][data-bubbles="pixel"] .chat-bubble { border: 2px solid var(--border); border-radius: 2px; box-shadow: 3px 3px 0 var(--border); }
+html[data-appearance][data-bubbles="original"] .chat-bubble { border: none; border-radius: 16px; box-shadow: none; }
+html[data-appearance][data-bubbles="original"] .chat-bubble-user { border-bottom-right-radius: 2px; }
+html[data-appearance][data-bubbles="original"] .chat-bubble-assistant { border-bottom-left-radius: 2px; }
+html[data-appearance][data-bubbles="minimal"] .chat-bubble { background: transparent; border: none; border-radius: 0; box-shadow: none; }

@@ -29,6 +29,6 @@
 - [x] Testar o ciclo completo com conversa de teste autenticada.
 
 ## Aparência personalizável
-- [ ] Galeria completa, fontes e balões no chat e em Ajustes, com restauração do original.
-- [ ] Temas comemorativos automáticos e preferências locais protegidas contra falhas.
-- [ ] Testar escolhas, persistência e calendário sem alterar a operação do chat.
+- [x] Galeria completa, fontes e balões no chat e em Ajustes, com restauração do original.
+- [x] Temas comemorativos automáticos e preferências locais protegidas contra falhas.
+- [x] Testar escolhas, persistência e calendário sem alterar a operação do chat (30 testes e navegação autenticada em celular/computador; sem chamadas de geração ou voz).
