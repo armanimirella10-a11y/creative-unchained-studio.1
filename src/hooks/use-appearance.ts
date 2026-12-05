@@ -21,6 +21,7 @@ function applyAppearance() {
   root.dataset["readingFont"] = snapshot.font;
   root.dataset["bubbles"] = snapshot.bubbles;
   root.style.setProperty("--reading-size", `${snapshot.textSize}px`);
+  root.style.setProperty("--comfort-opacity", `${(snapshot.comfortIntensity ?? 40) / 100}`);
 }
 export function useAppearance() {
   return useSyncExternalStore(subscribe, () => snapshot, () => DEFAULT_APPEARANCE);
