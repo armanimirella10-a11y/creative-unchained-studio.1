@@ -19,6 +19,7 @@ export type Appearance = {
   theme: ThemeId;
   mode: "dark" | "light";
   comfortMode: boolean;
+  comfortIntensity: number;
   automatic: boolean;
   font: "auto" | "original" | "pixel" | "serif" | "mono";
   bubbles: "auto" | "original" | "rounded" | "pixel" | "minimal";
@@ -29,6 +30,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   theme: "y2k",
   mode: "light",
   comfortMode: false,
+  comfortIntensity: 40,
   automatic: true,
   font: "auto",
   bubbles: "auto",
@@ -39,6 +41,7 @@ export const ORIGINAL_APPEARANCE: Appearance = {
   theme: "original",
   mode: "light",
   comfortMode: false,
+  comfortIntensity: 40,
   automatic: false,
   font: "original",
   bubbles: "original",
@@ -54,6 +57,10 @@ export function normalizeAppearance(value: unknown): Appearance {
     theme: THEMES.find((t) => t.id === v["theme"])?.id ?? DEFAULT_APPEARANCE.theme,
     mode: v["mode"] === "dark" || v["mode"] === "light" ? v["mode"] : DEFAULT_APPEARANCE.mode,
     comfortMode: typeof v["comfortMode"] === "boolean" ? v["comfortMode"] : false,
+    comfortIntensity:
+      typeof v["comfortIntensity"] === "number" && Number.isFinite(v["comfortIntensity"])
+        ? Math.min(90, Math.max(10, v["comfortIntensity"]))
+        : 40,
     automatic: typeof v["automatic"] === "boolean" ? v["automatic"] : true,
     font: ["auto", "original", "pixel", "serif", "mono"].includes(String(v["font"]))
       ? (v["font"] as Appearance["font"])
