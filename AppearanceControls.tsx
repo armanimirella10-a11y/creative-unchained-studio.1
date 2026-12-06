@@ -26,6 +26,7 @@ import {
   type AppearanceMode,
   type ThemeCategory,
 } from "@/lib/appearance";
+import { getThemeWallpaperUrl } from "@/lib/theme-wallpapers";
 import { restoreAppearance, updateAppearance, useAppearance } from "@/hooks/use-appearance";
 
 export function ComfortModeButton() {
@@ -86,7 +87,7 @@ export function AppearanceControls() {
         <div className="space-y-1">
           <div className="text-sm font-medium">Variação do tema</div>
           <p className="text-xs text-muted-foreground">
-            Original preserva a proposta de cada estética. Claro e Escuro são alternativas.
+            Original mantém a arte e a proposta de cada estética. Claro e Escuro alteram a iluminação do cenário.
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Modo de aparência">
@@ -115,7 +116,7 @@ export function AppearanceControls() {
               <span>Conforto ocular</span>
             </div>
             <p className="max-w-sm text-xs text-muted-foreground">
-              Suaviza discretamente o brilho das superfícies. Não aplica camada âmbar nem altera fotos.
+              Suaviza discretamente as superfícies em qualquer horário, sem película âmbar sobre a imagem.
             </p>
           </div>
           <Switch
@@ -151,7 +152,7 @@ export function AppearanceControls() {
               <span>Madrugada</span>
             </div>
             <p className="max-w-sm text-xs text-muted-foreground">
-              Escurece suavemente a interface para uso noturno, sem apagar as cores próprias do tema.
+              Escurece painéis e conversa e troca o cenário pela versão noturna, preservando a identidade do tema.
             </p>
           </div>
           <Switch
@@ -178,7 +179,7 @@ export function AppearanceControls() {
       </div>
 
       <div
-        className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3"
+        className="grid max-h-96 grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3"
         aria-label="Temas"
       >
         {THEMES.filter((theme) => category === "all" || theme.category === category).map(
@@ -190,16 +191,23 @@ export function AppearanceControls() {
               aria-label={theme.name}
               aria-pressed={preferences.theme === theme.id}
               onClick={() => updateAppearance(selectTheme(preferences, theme.id))}
-              className="theme-choice h-auto min-h-24 min-w-0 flex-col items-stretch gap-2 whitespace-normal p-2 text-left"
+              className="theme-choice h-auto min-h-28 min-w-0 flex-col items-stretch gap-2 whitespace-normal p-2 text-left"
             >
               <span
                 data-appearance={theme.id}
                 data-mode={preferences.mode}
-                className="theme-swatch flex h-12 items-center justify-between rounded border px-3"
+                className="theme-swatch relative flex h-16 items-center justify-between rounded border px-3"
                 aria-hidden="true"
               >
-                <span className="text-xl">{theme.mark}</span>
-                <span className="flex gap-1">
+                <img
+                  src={getThemeWallpaperUrl(theme.id, preferences.mode, preferences.midnightMode)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="pointer-events-none absolute inset-0 size-full object-cover"
+                />
+                <span className="relative z-10 text-xl drop-shadow-md">{theme.mark}</span>
+                <span className="relative z-10 flex gap-1">
                   <span className="swatch-user h-4 w-7 rounded" />
                   <span className="swatch-assistant h-4 w-7 rounded" />
                 </span>

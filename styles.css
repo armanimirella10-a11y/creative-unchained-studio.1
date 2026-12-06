@@ -1523,478 +1523,133 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
   box-shadow: none;
 }
 
-/* Conforto Ocular (data-comfort) e Madrugada (data-midnight) via variáveis limpas */
+/* Anime visual-novel wallpapers: the image is placed on the visible chat surface, not behind it. */
 :root {
-  --comfort-mix: 0%;
-  --midnight-mix: 0%;
-}
-
-html[data-appearance][data-mode][data-comfort="true"] {
-  --comfort-mix: calc(var(--comfort-opacity, 0.4) * 14%);
-}
-
-html[data-appearance][data-mode][data-midnight="true"] {
-  --midnight-mix: 18%;
-}
-
-html[data-comfort="true"],
-html[data-appearance][data-mode][data-midnight="true"] {
-  --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #141118);
-  --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #1b1620);
-}
-
-/* Modo Original: paleta própria para cada estética, sem herdar o modo Claro ou Escuro. */
-
-[data-appearance="original"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #211a2b;
-  --theme-card: #2d2439;
-  --theme-secondary: #41334f;
-  --theme-ink: #f5effb;
-  --theme-primary: #c99be9;
-  --theme-on-primary: #211a2b;
-  --theme-border: #746184;
-  --bubble-user: #514064;
-  --bubble-assistant: #2d2439;
-}
-
-[data-appearance="y2k"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #fbe8f4;
-  --theme-card: #f8f1fb;
-  --theme-secondary: #efc4df;
-  --theme-ink: #48213d;
-  --theme-primary: #a32b73;
-  --theme-on-primary: #ffffff;
-  --theme-border: #bd7ca5;
-  --bubble-user: #f3c8e2;
-  --bubble-assistant: #f8f1fb;
-}
-
-[data-appearance="y2k-night"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #160f20;
-  --theme-card: #21172d;
-  --theme-secondary: #35243f;
-  --theme-ink: #ffeafa;
-  --theme-primary: #ff86ca;
-  --theme-on-primary: #241020;
-  --theme-border: #86547c;
-  --bubble-user: #4b2848;
-  --bubble-assistant: #21172d;
-}
-
-[data-appearance="vaporwave"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #21132f;
-  --theme-card: #2d1b40;
-  --theme-secondary: #493057;
-  --theme-ink: #fff0ff;
-  --theme-primary: #ff78d2;
-  --theme-on-primary: #25102e;
-  --theme-border: #9765a0;
-  --bubble-user: #4c2b62;
-  --bubble-assistant: #2d1b40;
-}
-
-[data-appearance="arcade"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #151025;
-  --theme-card: #211936;
-  --theme-secondary: #35294b;
-  --theme-ink: #f5efff;
-  --theme-primary: #8df5d1;
-  --theme-on-primary: #101522;
-  --theme-border: #78649c;
-  --bubble-user: #32234b;
-  --bubble-assistant: #211936;
-}
-
-[data-appearance="terminal"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #0b120d;
-  --theme-card: #121f17;
-  --theme-secondary: #203126;
-  --theme-ink: #d4f5c8;
-  --theme-primary: #8bec86;
-  --theme-on-primary: #0b120d;
-  --theme-border: #567b59;
-  --bubble-user: #1b3524;
-  --bubble-assistant: #121f17;
-}
-
-[data-appearance="vinyl"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #132522;
-  --theme-card: #203630;
-  --theme-secondary: #304a43;
-  --theme-ink: #f3f0dc;
-  --theme-primary: #d6bd79;
-  --theme-on-primary: #18251f;
-  --theme-border: #788f7e;
-  --bubble-user: #35463b;
-  --bubble-assistant: #203630;
-}
-
-[data-appearance="silver"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #e8e9ef;
-  --theme-card: #f7f7fa;
-  --theme-secondary: #d7d9e3;
-  --theme-ink: #292a39;
-  --theme-primary: #55577e;
-  --theme-on-primary: #ffffff;
-  --theme-border: #9295a8;
-  --bubble-user: #d6d8e5;
-  --bubble-assistant: #f7f7fa;
-}
-
-[data-appearance="urban"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #e8dfd0;
-  --theme-card: #f3eadb;
-  --theme-secondary: #d7c7ad;
-  --theme-ink: #403b34;
-  --theme-primary: #527c70;
-  --theme-on-primary: #ffffff;
-  --theme-border: #9c8c74;
-  --bubble-user: #d8c7ae;
-  --bubble-assistant: #f3eadb;
-}
-
-[data-appearance="cloud"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #eee9fb;
-  --theme-card: #faf6ff;
-  --theme-secondary: #ddd3f2;
-  --theme-ink: #403653;
-  --theme-primary: #8061b4;
-  --theme-on-primary: #ffffff;
-  --theme-border: #b5a5d0;
-  --bubble-user: #e0d7f4;
-  --bubble-assistant: #faf6ff;
-}
-
-[data-appearance="anime"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #e6f5ff;
-  --theme-card: #f7fcff;
-  --theme-secondary: #d5eaff;
-  --theme-ink: #29445e;
-  --theme-primary: #a33f78;
-  --theme-on-primary: #ffffff;
-  --theme-border: #91b9d8;
-  --bubble-user: #d9edff;
-  --bubble-assistant: #f7fcff;
-}
-
-[data-appearance="scrapbook"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #e7d5b5;
-  --theme-card: #f5e8ce;
-  --theme-secondary: #d8bd91;
-  --theme-ink: #55402e;
-  --theme-primary: #9b6c49;
-  --theme-on-primary: #ffffff;
-  --theme-border: #b38b62;
-  --bubble-user: #e0c79f;
-  --bubble-assistant: #f5e8ce;
-}
-
-[data-appearance="angelic"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #f6f3ec;
-  --theme-card: #fffdf7;
-  --theme-secondary: #e9e0cb;
-  --theme-ink: #514635;
-  --theme-primary: #8b7442;
-  --theme-on-primary: #ffffff;
-  --theme-border: #c9b985;
-  --bubble-user: #eee6d2;
-  --bubble-assistant: #fffdf7;
-}
-
-[data-appearance="peach"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #fff0e7;
-  --theme-card: #fff8f2;
-  --theme-secondary: #f3d4c2;
-  --theme-ink: #57372e;
-  --theme-primary: #a44e3d;
-  --theme-on-primary: #ffffff;
-  --theme-border: #c99783;
-  --bubble-user: #f5d7c7;
-  --bubble-assistant: #fff8f2;
-}
-
-[data-appearance="celestial"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #172039;
-  --theme-card: #222e49;
-  --theme-secondary: #35415d;
-  --theme-ink: #fbf2d8;
-  --theme-primary: #e8c978;
-  --theme-on-primary: #172039;
-  --theme-border: #7f8baa;
-  --bubble-user: #3b3c55;
-  --bubble-assistant: #222e49;
-}
-
-[data-appearance="cafe"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #f0e2c9;
-  --theme-card: #fbf2e2;
-  --theme-secondary: #ddc5a3;
-  --theme-ink: #4a3627;
-  --theme-primary: #91603a;
-  --theme-on-primary: #ffffff;
-  --theme-border: #b38d62;
-  --bubble-user: #e5cfad;
-  --bubble-assistant: #fbf2e2;
-}
-
-[data-appearance="rain"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #18232d;
-  --theme-card: #222f3a;
-  --theme-secondary: #334451;
-  --theme-ink: #e6f0f5;
-  --theme-primary: #9dc4d2;
-  --theme-on-primary: #10202a;
-  --theme-border: #6d8490;
-  --bubble-user: #2b3d49;
-  --bubble-assistant: #222f3a;
-}
-
-[data-appearance="forest"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #152016;
-  --theme-card: #202e20;
-  --theme-secondary: #30412d;
-  --theme-ink: #eef4df;
-  --theme-primary: #b7ce8a;
-  --theme-on-primary: #152016;
-  --theme-border: #74896a;
-  --bubble-user: #35472f;
-  --bubble-assistant: #202e20;
-}
-
-[data-appearance="cinematic"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #0c0e14;
-  --theme-card: #171b24;
-  --theme-secondary: #252c39;
-  --theme-ink: #f2f3f7;
-  --theme-primary: #c6d0e8;
-  --theme-on-primary: #0c0e14;
-  --theme-border: #647187;
-  --bubble-user: #2a3242;
-  --bubble-assistant: #171b24;
-}
-
-[data-appearance="glass"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #e6f3f5;
-  --theme-card: #f4fbfd;
-  --theme-secondary: #d2e7e9;
-  --theme-ink: #24434b;
-  --theme-primary: #316c76;
-  --theme-on-primary: #ffffff;
-  --theme-border: #8ab5ba;
-  --bubble-user: #d5e9ed;
-  --bubble-assistant: #f4fbfd;
-}
-
-[data-appearance="ocean"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #071922;
-  --theme-card: #102c37;
-  --theme-secondary: #1b414b;
-  --theme-ink: #e2f8f8;
-  --theme-primary: #7fe7e5;
-  --theme-on-primary: #071922;
-  --theme-border: #4e8992;
-  --bubble-user: #20434f;
-  --bubble-assistant: #102c37;
-}
-
-[data-appearance="cyberpunk"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #0d111b;
-  --theme-card: #171d2d;
-  --theme-secondary: #252d43;
-  --theme-ink: #f4f1ff;
-  --theme-primary: #63eef3;
-  --theme-on-primary: #0d111b;
-  --theme-border: #6c628a;
-  --bubble-user: #392344;
-  --bubble-assistant: #171d2d;
-}
-
-[data-appearance="messenger"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #eff3f5;
-  --theme-card: #fbfcfd;
-  --theme-secondary: #dfe6e9;
-  --theme-ink: #27353c;
-  --theme-primary: #327b8b;
-  --theme-on-primary: #ffffff;
-  --theme-border: #a5b4ba;
-  --bubble-user: #d5e8ec;
-  --bubble-assistant: #fbfcfd;
-}
-
-[data-appearance="editorial"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #f3f1e9;
-  --theme-card: #fcfbf7;
-  --theme-secondary: #e5e2d7;
-  --theme-ink: #292923;
-  --theme-primary: #45453d;
-  --theme-on-primary: #ffffff;
-  --theme-border: #aaa89b;
-  --bubble-user: #e4e1d7;
-  --bubble-assistant: #fcfbf7;
-}
-
-[data-appearance="gothic"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #1a1018;
-  --theme-card: #2b1b27;
-  --theme-secondary: #422b3a;
-  --theme-ink: #faeaf0;
-  --theme-primary: #d7a26f;
-  --theme-on-primary: #1a1018;
-  --theme-border: #92647b;
-  --bubble-user: #492a3b;
-  --bubble-assistant: #2b1b27;
-}
-
-[data-appearance="bloody"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #150b0e;
-  --theme-card: #281319;
-  --theme-secondary: #3b1d27;
-  --theme-ink: #fcecef;
-  --theme-primary: #e45b71;
-  --theme-on-primary: #150b0e;
-  --theme-border: #8b4656;
-  --bubble-user: #48202d;
-  --bubble-assistant: #281319;
-}
-
-[data-appearance="violet"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #171020;
-  --theme-card: #251934;
-  --theme-secondary: #38264a;
-  --theme-ink: #f7edff;
-  --theme-primary: #d2a0f5;
-  --theme-on-primary: #171020;
-  --theme-border: #80609a;
-  --bubble-user: #452b55;
-  --bubble-assistant: #251934;
-}
-
-[data-appearance="christmas"][data-mode="original"] {
-  color-scheme: dark;
-  --theme-bg: #13251b;
-  --theme-card: #1d3526;
-  --theme-secondary: #2d4933;
-  --theme-ink: #f7f1df;
-  --theme-primary: #e3c77c;
-  --theme-on-primary: #13251b;
-  --theme-border: #82977a;
-  --bubble-user: #4b2a33;
-  --bubble-assistant: #1d3526;
-}
-
-[data-appearance="carnival"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #fff3d9;
-  --theme-card: #f3fff4;
-  --theme-secondary: #d7efdf;
-  --theme-ink: #2c4437;
-  --theme-primary: #a63176;
-  --theme-on-primary: #ffffff;
-  --theme-border: #9cb99f;
-  --bubble-user: #f5d5e7;
-  --bubble-assistant: #f3fff4;
-}
-
-[data-appearance="june"][data-mode="original"] {
-  color-scheme: light;
-  --theme-bg: #f2e2bd;
-  --theme-card: #fff3d5;
-  --theme-secondary: #ddc493;
-  --theme-ink: #4b3624;
-  --theme-primary: #99503b;
-  --theme-on-primary: #ffffff;
-  --theme-border: #b99669;
-  --bubble-user: #ebd0aa;
-  --bubble-assistant: #fff3d5;
-}
-
-
-/* Conforto ocular e Madrugada são independentes e não aplicam filtro global. */
-:root {
-  --comfort-mix: 0%;
-  --runtime-bg: var(--theme-bg);
-  --runtime-card: var(--theme-card);
-  --runtime-secondary: var(--theme-secondary);
-  --runtime-ink: var(--theme-ink);
-  --runtime-border: var(--theme-border);
+  --theme-wallpaper: none;
+  --runtime-background: var(--background);
+  --runtime-card: var(--card);
+  --runtime-secondary: var(--secondary);
+  --runtime-foreground: var(--foreground);
+  --runtime-muted-foreground: var(--muted-foreground);
+  --runtime-border: var(--border);
   --runtime-bubble-user: var(--bubble-user);
   --runtime-bubble-assistant: var(--bubble-assistant);
+  --comfort-percent: 3%;
 }
 
 html[data-appearance][data-mode] {
-  --runtime-bg: var(--theme-bg);
-  --runtime-card: var(--theme-card);
-  --runtime-secondary: var(--theme-secondary);
-  --runtime-ink: var(--theme-ink);
-  --runtime-border: var(--theme-border);
-  --runtime-bubble-user: var(--bubble-user);
-  --runtime-bubble-assistant: var(--bubble-assistant);
+  --base-background: var(--theme-bg);
+  --base-card: var(--theme-card);
+  --base-secondary: var(--theme-secondary);
+  --base-foreground: var(--theme-ink);
+  --base-border: var(--theme-border);
+  --base-bubble-user: var(--bubble-user, color-mix(in oklab, var(--theme-primary) 24%, var(--theme-bg)));
+  --base-bubble-assistant: var(--bubble-assistant, var(--theme-card));
+  --midnight-background: var(--base-background);
+  --midnight-card: var(--base-card);
+  --midnight-secondary: var(--base-secondary);
+  --midnight-foreground: var(--base-foreground);
+  --midnight-border: var(--base-border);
+  --midnight-bubble-user: var(--base-bubble-user);
+  --midnight-bubble-assistant: var(--base-bubble-assistant);
 }
 
+/* Madrugada is a real independent transform and always chooses the night artwork. */
 html[data-appearance][data-mode][data-midnight="true"] {
   color-scheme: dark;
-  --runtime-bg: color-mix(in oklab, var(--theme-bg) 38%, #080a12 62%);
-  --runtime-card: color-mix(in oklab, var(--theme-card) 46%, #151722 54%);
-  --runtime-secondary: color-mix(in oklab, var(--theme-secondary) 42%, #202331 58%);
-  --runtime-ink: color-mix(in oklab, var(--theme-primary) 12%, #f6f2fa 88%);
-  --runtime-border: color-mix(in oklab, var(--theme-border) 72%, #76758b 28%);
-  --runtime-bubble-user: color-mix(in oklab, var(--bubble-user) 48%, #171827 52%);
-  --runtime-bubble-assistant: color-mix(in oklab, var(--bubble-assistant) 46%, #171722 54%);
-}
-
-html[data-appearance][data-mode][data-comfort="true"] {
-  --comfort-mix: calc(var(--comfort-opacity, 0.4) * 10%);
-  --runtime-bg: color-mix(in oklab, var(--runtime-bg) calc(100% - var(--comfort-mix)), #e7dcc6 var(--comfort-mix));
-  --runtime-card: color-mix(in oklab, var(--runtime-card) calc(100% - var(--comfort-mix)), #f0e6d4 var(--comfort-mix));
+  --midnight-background: color-mix(in oklab, var(--base-background) 30%, #080a12 70%);
+  --midnight-card: color-mix(in oklab, var(--base-card) 36%, #111521 64%);
+  --midnight-secondary: color-mix(in oklab, var(--base-secondary) 32%, #181e2a 68%);
+  --midnight-foreground: #f7f3fb;
+  --midnight-border: color-mix(in oklab, var(--base-border) 54%, #687184 46%);
+  --midnight-bubble-user: color-mix(in oklab, var(--base-bubble-user) 40%, #101724 60%);
+  --midnight-bubble-assistant: color-mix(in oklab, var(--base-bubble-assistant) 40%, #111722 60%);
 }
 
 html[data-appearance][data-mode] {
-  --background: var(--runtime-bg);
-  --foreground: var(--runtime-ink);
+  --runtime-background: var(--midnight-background);
+  --runtime-card: var(--midnight-card);
+  --runtime-secondary: var(--midnight-secondary);
+  --runtime-foreground: var(--midnight-foreground);
+  --runtime-muted-foreground: color-mix(in oklab, var(--runtime-foreground) 70%, var(--runtime-background));
+  --runtime-border: var(--midnight-border);
+  --runtime-bubble-user: var(--midnight-bubble-user);
+  --runtime-bubble-assistant: var(--midnight-bubble-assistant);
+}
+
+/* Eye comfort warms the UI surfaces slightly; it never puts a tint over the illustration. */
+html[data-appearance][data-mode][data-comfort="true"] {
+  --comfort-percent: calc(var(--comfort-opacity, 0.4) * 8%);
+  --runtime-background: color-mix(in oklab, var(--midnight-background) calc(100% - var(--comfort-percent)), #eadbc0 var(--comfort-percent));
+  --runtime-card: color-mix(in oklab, var(--midnight-card) calc(100% - var(--comfort-percent)), #f0e3cb var(--comfort-percent));
+  --runtime-secondary: color-mix(in oklab, var(--midnight-secondary) calc(100% - var(--comfort-percent)), #e9d9be var(--comfort-percent));
+}
+
+/* Publish final, independent surface colours to Tailwind tokens after all theme palettes. */
+html[data-appearance][data-mode] {
+  --background: var(--runtime-background);
+  --foreground: var(--runtime-foreground);
   --card: var(--runtime-card);
-  --card-foreground: var(--runtime-ink);
+  --card-foreground: var(--runtime-foreground);
   --popover: var(--runtime-card);
-  --popover-foreground: var(--runtime-ink);
-  --primary: var(--theme-primary);
-  --primary-foreground: var(--theme-on-primary);
+  --popover-foreground: var(--runtime-foreground);
   --secondary: var(--runtime-secondary);
-  --secondary-foreground: var(--runtime-ink);
+  --secondary-foreground: var(--runtime-foreground);
   --muted: var(--runtime-secondary);
-  --muted-foreground: color-mix(in oklab, var(--runtime-ink) 76%, var(--runtime-bg));
-  --accent: color-mix(in oklab, var(--theme-primary) 20%, var(--runtime-card));
-  --accent-foreground: var(--runtime-ink);
+  --muted-foreground: var(--runtime-muted-foreground);
   --border: var(--runtime-border);
   --input: var(--runtime-border);
-  --ring: var(--theme-primary);
   --surface: var(--runtime-card);
   --surface-2: var(--runtime-secondary);
   --bubble-user: var(--runtime-bubble-user);
   --bubble-assistant: var(--runtime-bubble-assistant);
+}
+
+html[data-appearance][data-mode] .chat-shell {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--background) 48%, transparent) 0%,
+      color-mix(in srgb, var(--background) 42%, transparent) 48%,
+      color-mix(in srgb, var(--background) 58%, transparent) 100%
+    ),
+    var(--theme-wallpaper, none);
+  background-position: center center, center center;
+  background-repeat: no-repeat, no-repeat;
+  background-size: cover, cover;
+  background-attachment: fixed, fixed;
+  isolation: isolate;
+}
+
+html[data-appearance][data-mode] .chat-shell > header,
+html[data-appearance][data-mode] .chat-composer {
+  background-color: color-mix(in oklab, var(--background) 86%, transparent) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.12);
+  backdrop-filter: blur(18px) saturate(1.12);
+}
+
+html[data-appearance][data-mode] .chat-shell > div[aria-label="Mensagens da conversa"] {
+  background: transparent;
+}
+
+.theme-swatch {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  color: #fff;
+  border-color: color-mix(in oklab, var(--border) 72%, white 28%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
+}
+
+.theme-swatch .swatch-user,
+.theme-swatch .swatch-assistant {
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-appearance][data-mode] .chat-shell {
+    transition: background-color 220ms ease;
+  }
 }

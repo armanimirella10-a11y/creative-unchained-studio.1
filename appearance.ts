@@ -43,6 +43,7 @@ export const THEMES = [
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
+
 export type AppearanceMode = "original" | "light" | "dark";
 
 export type Appearance = {
