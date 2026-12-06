@@ -1007,27 +1007,29 @@ html[data-appearance="silver"] .chat-composer {
 }
 
 [data-appearance="original"][data-mode="light"] {
-  --theme-bg: #f6f4fa;
+  --theme-bg: #f8f8fb;
   --theme-card: #ffffff;
-  --theme-secondary: #e9e4f0;
-  --theme-ink: #342a40;
-  --theme-primary: #774493;
+  --theme-secondary: #f0eef5;
+  --theme-ink: #2b2638;
+  --muted-foreground: #58516b;
+  --theme-primary: #7e4299;
   --theme-on-primary: #ffffff;
-  --theme-border: #a99ab8;
-  --bubble-user: #e9dbf1;
+  --theme-border: #e2dfee;
+  --bubble-user: #ede3f5;
   --bubble-assistant: #ffffff;
 }
 
 [data-appearance="original"][data-mode="dark"] {
-  --theme-bg: #17151e;
-  --theme-card: #211e2b;
-  --theme-secondary: #302a3d;
-  --theme-ink: #f2eff8;
-  --theme-primary: #c691ee;
-  --theme-on-primary: #17151e;
-  --theme-border: #655573;
-  --bubble-user: #3a294a;
-  --bubble-assistant: #211e2b;
+  --theme-bg: #1c1a24;
+  --theme-card: #252330;
+  --theme-secondary: #322e40;
+  --theme-ink: #f4f2f9;
+  --muted-foreground: #b8b0cb;
+  --theme-primary: #ca8aed;
+  --theme-on-primary: #1c1a24;
+  --theme-border: #423d54;
+  --bubble-user: #3b2d4f;
+  --bubble-assistant: #252330;
 }
 
 [data-appearance="gothic"][data-mode="light"] {
@@ -1184,8 +1186,7 @@ html[data-appearance="silver"] .chat-composer {
 [data-appearance="cyberpunk"],
 [data-appearance="vaporwave"] {
   --reading-font: ui-monospace, monospace;
-  --bubble-radius: 4px;
-  --bubble-shadow: 2px 2px 0 var(--border);
+  --bubble-radius: 4px; --bubble-shadow: 2px 2px 0 var(--border);
 }
 [data-appearance="cloud"],
 [data-appearance="anime"] {
@@ -1274,19 +1275,13 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
   box-shadow: none;
 }
 
-/* Filtro de Conforto Ocular / Madrugada (calor âmbar suave sem apagar o contraste) */
+/* Filtro de Conforto Ocular / Madrugada (camada âmbar suave sem escurecer o contraste) */
 html[data-comfort="true"]::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 99999;
-  background-color: #ffad42;
-  mix-blend-mode: multiply;
-  opacity: calc(var(--comfort-opacity, 0.4) * 0.45);
-  transition: opacity 0.15s ease;
-}
-
-html[data-comfort="true"][data-mode="light"]::after {
-  opacity: calc(var(--comfort-opacity, 0.4) * 0.25);
+  background-color: rgba(255, 168, 52, calc(var(--comfort-opacity, 0.4) * 0.24));
+  transition: background-color 0.15s ease;
 }
