@@ -11,7 +11,7 @@ import {
   THEMES,
 } from "./appearance";
 describe("appearance preferences", () => {
-  it.each(THEMES)("preserves $id and reading choices when switching light/dark", ({ id }) => {
+  it.each(THEMES)("preserves $id and reading choices across all three appearance modes", ({ id }) => {
     const original = {
       ...selectTheme(DEFAULT_APPEARANCE, id),
       comfortMode: true,
@@ -21,6 +21,7 @@ describe("appearance preferences", () => {
     expect(dark).toEqual({ ...original, mode: "dark" });
     expect(normalizeAppearance(dark)).toEqual(dark);
     expect(selectMode(dark, "light")).toEqual({ ...original, mode: "light" });
+    expect(selectMode(dark, "original")).toEqual({ ...original, mode: "original" });
   });
   it("prefers Y2K outside commemorative periods", () => {
     expect(activeTheme(DEFAULT_APPEARANCE, new Date(2026, 7, 4))).toBe("y2k");
@@ -31,36 +32,23 @@ describe("appearance preferences", () => {
       "bloody",
     );
   });
-  it("restores the native mode without automatic overrides", () => {
+  it("restores Original without automatic overrides", () => {
     expect(activeTheme(ORIGINAL_APPEARANCE, new Date(2026, 11, 25))).toBe("original");
     expect(ORIGINAL_APPEARANCE.mode).toBe("original");
     expect(ORIGINAL_APPEARANCE.font).toBe("original");
     expect(ORIGINAL_APPEARANCE.bubbles).toBe("original");
   });
-  it("keeps Original, Claro and Escuro as independent appearance modes", () => {
-    const native = selectMode(DEFAULT_APPEARANCE, "original");
-    const light = selectMode(native, "light");
-    const dark = selectMode(native, "dark");
-    expect(native.mode).toBe("original");
-    expect(light.mode).toBe("light");
-    expect(dark.mode).toBe("dark");
-    expect(selectMode(dark, "original")).toEqual(native);
+  it("keeps Conforto ocular and Madrugada independent", () => {
+    const both = normalizeAppearance({ ...DEFAULT_APPEARANCE, comfortMode: true, midnightMode: true });
+    expect(both.comfortMode).toBe(true);
+    expect(both.midnightMode).toBe(true);
+    expect(normalizeAppearance({ ...both, midnightMode: false }).comfortMode).toBe(true);
   });
-  it("keeps eye comfort and midnight settings independent", () => {
-    const preferences = normalizeAppearance({
-      ...DEFAULT_APPEARANCE,
-      comfortMode: true,
-      midnightMode: true,
-    });
-    expect(preferences.comfortMode).toBe(true);
-    expect(preferences.midnightMode).toBe(true);
-    expect(normalizeAppearance({ ...preferences, midnightMode: false }).comfortMode).toBe(true);
-  });
-  it("migrates old saved preferences without inventing midnight mode", () => {
-    const oldPreferences = normalizeAppearance({ theme: "y2k", mode: "light", comfortMode: true });
-    expect(oldPreferences.mode).toBe("light");
-    expect(oldPreferences.comfortMode).toBe(true);
-    expect(oldPreferences.midnightMode).toBe(false);
+  it("migrates older preferences with Madrugada disabled", () => {
+    const old = normalizeAppearance({ theme: "y2k", mode: "dark", comfortMode: true });
+    expect(old.mode).toBe("dark");
+    expect(old.comfortMode).toBe(true);
+    expect(old.midnightMode).toBe(false);
   });
   it("recovers invalid stored preferences", () => {
     expect(normalizeAppearance(null)).toEqual(DEFAULT_APPEARANCE);
