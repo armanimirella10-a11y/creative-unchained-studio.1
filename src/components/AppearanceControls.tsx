@@ -52,29 +52,27 @@ export function AppearanceControls() {
   const preferences = useAppearance();
   const isDark = preferences.mode === "dark";
   const isComfort = Boolean(preferences.comfortMode);
-  const isOriginalTheme = preferences.theme === "original";
 
   return (
     <div className="space-y-5">
-      {isOriginalTheme && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
-            <span>{isDark ? "Modo um pouco mais escuro" : "Modo mais clarinho"}</span>
-          </div>
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span>Mais claro</span>
-            <Switch
-              checked={isDark}
-              onCheckedChange={(checked) =>
-                updateAppearance(selectMode(preferences, checked ? "dark" : "light"))
-              }
-              aria-label="Alternar modo do Lumen Original"
-            />
-            <span>Mais escuro</span>
-          </div>
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+        <div className="flex items-center gap-2 text-sm font-medium">
+          {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+          <span>{isDark ? "Modo escuro" : "Modo claro"}</span>
         </div>
-      )}
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <span>Claro</span>
+          <Switch
+            checked={isDark}
+            onCheckedChange={(checked) =>
+              updateAppearance(selectMode(preferences, checked ? "dark" : "light"))
+            }
+            aria-label="Alternar modo claro e escuro"
+          />
+          <span>Escuro</span>
+        </div>
+      </div>
+
       <div className="space-y-3 rounded-lg border border-border p-3">
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
@@ -113,6 +111,7 @@ export function AppearanceControls() {
           </div>
         )}
       </div>
+
       <div className="flex flex-wrap gap-1" role="group" aria-label="Categorias de temas">
         {THEME_CATEGORIES.map((item) => (
           <Button
@@ -127,6 +126,7 @@ export function AppearanceControls() {
           </Button>
         ))}
       </div>
+
       <div
         className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3"
         aria-label="Temas"
@@ -144,7 +144,7 @@ export function AppearanceControls() {
             >
               <span
                 data-appearance={theme.id}
-                data-mode={theme.id === "original" ? preferences.mode : undefined}
+                data-mode={preferences.mode}
                 className="theme-swatch flex h-12 items-center justify-between rounded border px-3"
                 aria-hidden="true"
               >
@@ -162,6 +162,7 @@ export function AppearanceControls() {
           ),
         )}
       </div>
+
       <div className="space-y-2 border-y border-border py-4">
         <label className="flex items-center justify-between gap-3 text-sm">
           Temas comemorativos automáticos
@@ -176,6 +177,7 @@ export function AppearanceControls() {
           quarta-feira de Cinzas.
         </p>
       </div>
+
       <div className="grid grid-cols-2 gap-3">
         <label className="space-y-2 text-sm">
           Fonte
@@ -228,6 +230,7 @@ export function AppearanceControls() {
           </Select>
         </label>
       </div>
+
       <div className="space-y-3">
         <div className="flex justify-between text-sm">
           <span>Tamanho do texto</span>
@@ -245,6 +248,7 @@ export function AppearanceControls() {
           }}
         />
       </div>
+
       <div
         className="appearance-preview space-y-3 border-y border-border py-5"
         aria-label="Prévia da conversa"
@@ -256,6 +260,7 @@ export function AppearanceControls() {
           Eu estava esperando por você.
         </div>
       </div>
+
       <Button type="button" variant="secondary" onClick={restoreAppearance} className="w-full">
         <RotateCcw className="size-4" /> Voltar ao original
       </Button>
