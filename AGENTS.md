@@ -24,3 +24,5 @@
 - Use nullable chat deletion dates for recoverable trash, render trashed chats read-only, and guard permanent deletion by trash membership; this preserves history until explicit confirmation.
 - Paginate chat and message reads with deterministic ordering; this avoids hiding saved history beyond the data API row limit.
 - Keep appearance in a guarded browser-local external store and semantic CSS attributes, with only controls subscribing; theme changes must not rerender chat history or touch generation, persistence, or speech. Keep calendar selection pure and tested so automatic themes remain reversible.
+- Give every appearance theme explicit light and dark semantic palettes and categorized metadata; inverse color mixing destroys contrast and theme identity.
+- Message speech controls pause/resume the existing media object without canceling its session or lookahead; reserve cancellation for explicit stop or replacement.

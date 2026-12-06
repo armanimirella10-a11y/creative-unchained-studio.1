@@ -1,12 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { activeTheme, carnivalDate, DEFAULT_APPEARANCE, normalizeAppearance, ORIGINAL_APPEARANCE, seasonalTheme, selectTheme, THEMES } from "./appearance";
+import {
+  activeTheme,
+  carnivalDate,
+  DEFAULT_APPEARANCE,
+  normalizeAppearance,
+  ORIGINAL_APPEARANCE,
+  seasonalTheme,
+  selectTheme,
+  selectMode,
+  THEMES,
+} from "./appearance";
 describe("appearance preferences", () => {
+  it.each(THEMES)("preserves $id and reading choices when switching light/dark", ({ id }) => {
+    const original = {
+      ...selectTheme(DEFAULT_APPEARANCE, id),
+      comfortMode: true,
+      comfortIntensity: 75,
+    };
+    const dark = selectMode(original, "dark");
+    expect(dark).toEqual({ ...original, mode: "dark" });
+    expect(normalizeAppearance(dark)).toEqual(dark);
+    expect(selectMode(dark, "light")).toEqual(original);
+  });
   it("prefers Y2K outside commemorative periods", () => {
     expect(activeTheme(DEFAULT_APPEARANCE, new Date(2026, 7, 4))).toBe("y2k");
   });
   it("keeps Bloody Mary available all year and respects manual choice", () => {
     expect(THEMES.some((theme) => theme.id === "bloody")).toBe(true);
-    expect(activeTheme(selectTheme(DEFAULT_APPEARANCE, "bloody"), new Date(2026, 11, 25))).toBe("bloody");
+    expect(activeTheme(selectTheme(DEFAULT_APPEARANCE, "bloody"), new Date(2026, 11, 25))).toBe(
+      "bloody",
+    );
   });
   it("restores original without automatic overrides", () => {
     expect(activeTheme(ORIGINAL_APPEARANCE, new Date(2026, 11, 25))).toBe("original");
@@ -15,7 +38,9 @@ describe("appearance preferences", () => {
   });
   it("recovers invalid stored preferences", () => {
     expect(normalizeAppearance(null)).toEqual(DEFAULT_APPEARANCE);
-    expect(normalizeAppearance({ theme: "missing", font: "missing", textSize: Infinity })).toEqual(DEFAULT_APPEARANCE);
+    expect(normalizeAppearance({ theme: "missing", font: "missing", textSize: Infinity })).toEqual(
+      DEFAULT_APPEARANCE,
+    );
   });
   it("activates Christmas during December", () => {
     expect(seasonalTheme(new Date(2026, 11, 1))).toBe("christmas");

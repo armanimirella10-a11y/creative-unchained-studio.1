@@ -4,7 +4,26 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, FastForward, Flame, GitBranch, Pencil, RotateCcw, Send, Square, Trash2, Volume2, VolumeX, LoaderCircle, SlidersHorizontal, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  FastForward,
+  Flame,
+  GitBranch,
+  Pencil,
+  RotateCcw,
+  Send,
+  Square,
+  Trash2,
+  Volume2,
+  Pause,
+  Play,
+  LoaderCircle,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { supabase } from "@/integrations/supabase/client";
 import { buildRoleplaySystemPrompt, INTENSE_RULES } from "@/lib/roleplay-prompt";
@@ -17,7 +36,13 @@ import { useVoiceOptions } from "@/hooks/use-voice-options";
 import { communityKey } from "@/lib/chat-fallback";
 import { useSpeech } from "@/hooks/use-speech";
 import { VoiceControls, VoicePlayer } from "@/components/VoiceControls";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { TrashedChat } from "@/components/TrashedChat";
 import { AppearanceDialog, ComfortModeButton } from "@/components/AppearanceControls";
 import { loadChatMessages } from "@/lib/chat-trash";
@@ -59,19 +84,21 @@ type AttemptEvent = {
   willFallback?: boolean;
 };
 
-
 function ChatRoom() {
   const { chatId } = Route.useParams();
 
   const { data, isLoading } = useQuery({
     queryKey: ["chat", chatId],
     queryFn: async () => {
-      const [{ data: chat, error: chatError }, { data: messages, error: msgError }, { data: profile }] =
-        await Promise.all([
-          supabase.from("chats").select("*").eq("id", chatId).maybeSingle(),
-          loadChatMessages(chatId).then((messages) => ({ data: messages, error: null })),
-          supabase.from("profiles").select("*").maybeSingle(),
-        ]);
+      const [
+        { data: chat, error: chatError },
+        { data: messages, error: msgError },
+        { data: profile },
+      ] = await Promise.all([
+        supabase.from("chats").select("*").eq("id", chatId).maybeSingle(),
+        loadChatMessages(chatId).then((messages) => ({ data: messages, error: null })),
+        supabase.from("profiles").select("*").maybeSingle(),
+      ]);
       if (chatError) throw chatError;
       if (msgError) throw msgError;
       return { chat, messages: messages ?? [], profile };
@@ -214,7 +241,10 @@ function ChatSurface({
                 kimiModel: localStorage.getItem("lumen-kimi-model") ?? "",
                 openrouterKeys: localStorage.getItem("lumen-openrouter-keys") ?? "",
                 openrouterModel: localStorage.getItem("lumen-openrouter-model") ?? "",
-                hordeKey: communityKey(localStorage.getItem("lumen-horde-enabled"), localStorage.getItem("lumen-horde-keys")),
+                hordeKey: communityKey(
+                  localStorage.getItem("lumen-horde-enabled"),
+                  localStorage.getItem("lumen-horde-keys"),
+                ),
               }
             : {}),
           intense,
@@ -230,12 +260,17 @@ function ChatSurface({
     [snapshot, profile, intense, spicy, chatId],
   );
 
-
   const [attempts, setAttempts] = useState<AttemptEvent[]>([]);
 
   const [alts, setAlts] = useState<Record<string, string[]>>(initialAlts);
   const pendingAlts = useRef<string[] | null>(null);
-  const { messages, sendMessage, status, setMessages, regenerate: chatRegenerate } = useChat({
+  const {
+    messages,
+    sendMessage,
+    status,
+    setMessages,
+    regenerate: chatRegenerate,
+  } = useChat({
     id: chatId,
     messages: initialMessages,
     transport,
@@ -267,7 +302,9 @@ function ChatSurface({
   useEffect(() => {
     if (!isLoading || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
     let lock: { release: () => Promise<void> } | null = null;
-    (navigator as unknown as { wakeLock: { request: (t: string) => Promise<typeof lock> } }).wakeLock
+    (
+      navigator as unknown as { wakeLock: { request: (t: string) => Promise<typeof lock> } }
+    ).wakeLock
       .request("screen")
       .then((l) => (lock = l))
       .catch(() => {});
@@ -298,7 +335,6 @@ function ChatSurface({
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [messages, isLoading, chatId, setMessages]);
 
-
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, status]);
@@ -306,9 +342,7 @@ function ChatSurface({
   useEffect(() => {
     if (status !== "ready" || localBusy) return;
     inputRef.current?.focus();
-    const unsaved = messages.filter(
-      (m) => !persistedIds.current.has(m.id) && !isFallback(m),
-    );
+    const unsaved = messages.filter((m) => !persistedIds.current.has(m.id) && !isFallback(m));
     if (unsaved.length === 0) return;
     unsaved.forEach((m) => persistedIds.current.add(m.id));
     // Respostas pela nuvem já são salvas pelo servidor; aqui só o modo local.
@@ -325,7 +359,10 @@ function ChatSurface({
       }));
       const { error } = await supabase.from("chat_messages").insert(rows);
       if (error) console.error("[chat] persist error", error);
-      await supabase.from("chats").update({ updated_at: new Date().toISOString() }).eq("id", chatId);
+      await supabase
+        .from("chats")
+        .update({ updated_at: new Date().toISOString() })
+        .eq("id", chatId);
     })();
   }, [messages, status, chatId, localBusy]);
 
@@ -362,12 +399,19 @@ function ChatSurface({
 
   // ---- Continuar no mesmo balão / nova versão de qualquer fala ----
   const [workingId, setWorkingId] = useState<string | null>(null);
-  async function streamRaw(history: UIMessage[], extra: Record<string, unknown>, onDelta: (d: string) => void) {
+  async function streamRaw(
+    history: UIMessage[],
+    extra: Record<string, unknown>,
+    onDelta: (d: string) => void,
+  ) {
     const { data: s } = await supabase.auth.getSession();
     const token = s.session?.access_token;
     const res = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({
         character: snapshot,
         creativity: profile?.creativity,
@@ -382,7 +426,10 @@ function ChatSurface({
         kimiModel: localStorage.getItem("lumen-kimi-model") ?? "",
         openrouterKeys: localStorage.getItem("lumen-openrouter-keys") ?? "",
         openrouterModel: localStorage.getItem("lumen-openrouter-model") ?? "",
-        hordeKey: communityKey(localStorage.getItem("lumen-horde-enabled"), localStorage.getItem("lumen-horde-keys")),
+        hordeKey: communityKey(
+          localStorage.getItem("lumen-horde-enabled"),
+          localStorage.getItem("lumen-horde-keys"),
+        ),
         intense,
         spicy,
         chatId,
@@ -426,7 +473,9 @@ function ChatSurface({
       await streamRaw(messages.slice(0, idx + 1), { continueText: original }, (d) => {
         if (text === original && !/^[\s.,;:!?…)"”]/.test(d) && !/\s$/.test(text)) d = " " + d;
         text += d;
-        setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, parts: [{ type: "text", text }] } : x)));
+        setMessages((prev) =>
+          prev.map((x) => (x.id === m.id ? { ...x, parts: [{ type: "text", text }] } : x)),
+        );
       });
       const list = alts[m.id]?.map((a) => (a === original ? text : a));
       if (list) setAlts((a) => ({ ...a, [m.id]: list }));
@@ -453,7 +502,9 @@ function ChatSurface({
     try {
       await streamRaw(messages.slice(0, idx), {}, (d) => {
         text += d;
-        setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, parts: [{ type: "text", text }] } : x)));
+        setMessages((prev) =>
+          prev.map((x) => (x.id === m.id ? { ...x, parts: [{ type: "text", text }] } : x)),
+        );
       });
       if (!text.trim()) throw new Error("Resposta vazia.");
       const list = [...base, text];
@@ -465,7 +516,9 @@ function ChatSurface({
         .eq("role", "assistant")
         .eq("content", original);
     } catch (e) {
-      setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, parts: [{ type: "text", text: original }] } : x)));
+      setMessages((prev) =>
+        prev.map((x) => (x.id === m.id ? { ...x, parts: [{ type: "text", text: original }] } : x)),
+      );
       toast.error(e instanceof Error ? e.message : "Não deu para gerar outra versão.");
     } finally {
       setWorkingId(null);
@@ -476,8 +529,6 @@ function ChatSurface({
   const speech = useSpeech(profile?.gemini_api_keys ?? "", voiceOptions);
   const speakingId = speech.state.id;
   const speechPhase = speech.state.phase;
-  function speak(m: UIMessage) { void speech.speak(m.id, textOf(m)); }
-  function stopSpeaking() { speech.stop(); }
 
   /** Modo local: a chamada sai do navegador direto para o PC do usuário. */
   async function sendLocal(text: string) {
@@ -490,7 +541,10 @@ function ChatSurface({
     const assistantId = crypto.randomUUID();
     localIds.current.add(userMessage.id);
     localIds.current.add(assistantId);
-    setMessages([...history, { id: assistantId, role: "assistant", parts: [{ type: "text", text: "" }] }]);
+    setMessages([
+      ...history,
+      { id: assistantId, role: "assistant", parts: [{ type: "text", text: "" }] },
+    ]);
     setLocalBusy(true);
     setAttempts([
       {
@@ -525,12 +579,10 @@ function ChatSurface({
             }),
           },
           // Modelo pequeno = contexto curto: só as últimas trocas, senão ele se perde.
-          ...history
-            .slice(isSmallLocalModel ? -10 : -40)
-            .map((m) => ({
-              role: m.role === "user" ? ("user" as const) : ("assistant" as const),
-              content: textOf(m),
-            })),
+          ...history.slice(isSmallLocalModel ? -10 : -40).map((m) => ({
+            role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+            content: textOf(m),
+          })),
         ],
         onDelta: (delta) => {
           acc += delta;
@@ -609,16 +661,17 @@ function ChatSurface({
     await sendCloud(text);
   }
 
-  const fallbackMessage = messages.length > 0 && isFallback(messages[messages.length - 1])
-    ? messages[messages.length - 1]
-    : null;
+  const fallbackMessage =
+    messages.length > 0 && isFallback(messages[messages.length - 1])
+      ? messages[messages.length - 1]
+      : null;
 
-  const fallbackData = (fallbackMessage?.parts.find((p) => p.type === "data-fallback") as
-    | { data?: { reason?: string; raw?: string } }
-    | undefined)?.data;
+  const fallbackData = (
+    fallbackMessage?.parts.find((p) => p.type === "data-fallback") as
+      { data?: { reason?: string; raw?: string } } | undefined
+  )?.data;
   const fallbackReason = fallbackData?.reason ?? "A IA não respondeu.";
   const fallbackRaw = fallbackData?.raw;
-
 
   async function resend() {
     if (isLoading || !fallbackMessage) return;
@@ -716,9 +769,7 @@ function ChatSurface({
       setEditingId(null);
       setEditText("");
       setMessages(
-        messages.map((m) =>
-          m.id === target.id ? { ...m, parts: [{ type: "text", text }] } : m,
-        ),
+        messages.map((m) => (m.id === target.id ? { ...m, parts: [{ type: "text", text }] } : m)),
       );
       const { error } = await supabase
         .from("chat_messages")
@@ -812,7 +863,8 @@ function ChatSurface({
             aria-pressed={spicy}
             title="Modo picante: cenas românticas e sensuais mais quentes"
           >
-            <span aria-hidden="true">🌶️</span><span className="hidden sm:inline">Picante</span>
+            <span aria-hidden="true">🌶️</span>
+            <span className="hidden sm:inline">Picante</span>
           </Button>
           <Button
             size="sm"
@@ -822,7 +874,8 @@ function ChatSurface({
             aria-pressed={intense}
             title="Modo super intenso: o personagem nunca amolece"
           >
-            <Flame className="size-4" /><span className="hidden sm:inline">Intenso</span>
+            <Flame className="size-4" />
+            <span className="hidden sm:inline">Intenso</span>
           </Button>
           <Button
             size="sm"
@@ -832,7 +885,8 @@ function ChatSurface({
             aria-label="Regenerar"
             title="Regenerar"
           >
-            <RotateCcw className="size-4" /><span className="hidden sm:inline">Regenerar</span>
+            <RotateCcw className="size-4" />
+            <span className="hidden sm:inline">Regenerar</span>
           </Button>
         </div>
       </header>
@@ -843,17 +897,35 @@ function ChatSurface({
           <AppearanceDialog />
           <Dialog>
             <DialogTrigger asChild>
-              <Button size="sm" variant="ghost" aria-label="Voz e leitura"><SlidersHorizontal className="size-4" /> Voz e leitura</Button>
+              <Button size="sm" variant="ghost" aria-label="Voz e leitura">
+                <SlidersHorizontal className="size-4" /> Voz e leitura
+              </Button>
             </DialogTrigger>
             <DialogContent className="max-h-[85dvh] overflow-y-auto">
-              <DialogHeader><DialogTitle>Voz e leitura</DialogTitle></DialogHeader>
-              <VoiceControls options={voiceOptions} update={updateVoiceOptions} state={speech.state} stop={speech.stop}
-                preview={() => void speech.speak("voice-preview", "Oi, eu sou o Matsumi. Que bom ouvir você por aqui.", "full")} />
+              <DialogHeader>
+                <DialogTitle>Voz e leitura</DialogTitle>
+              </DialogHeader>
+              <VoiceControls
+                options={voiceOptions}
+                update={updateVoiceOptions}
+                state={speech.state}
+                stop={speech.stop}
+                preview={() =>
+                  void speech.speak(
+                    "voice-preview",
+                    "Oi, eu sou o Matsumi. Que bom ouvir você por aqui.",
+                    "full",
+                  )
+                }
+              />
             </DialogContent>
           </Dialog>
         </div>
       </div>
-      <div aria-label="Mensagens da conversa" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        aria-label="Mensagens da conversa"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
         <div className="mx-auto w-full max-w-3xl px-4 py-8">
           {snapshot?.scenario && messages.length <= 1 && (
             <p className="mb-8 rounded-xl border border-border/60 bg-card/40 p-4 text-sm italic text-muted-foreground">
@@ -863,120 +935,187 @@ function ChatSurface({
 
           <div className="space-y-6">
             {/* Memoizado: digitar não re-renderiza o histórico inteiro */}
-            {useMemo(() => messages.map((m) => (
-              <div
-                key={m.id}
-                className={`group flex flex-col gap-1 ${m.role === "user" ? "items-end" : "items-start"}`}
-              >
-                {editingId === m.id ? (
-                  <EditMessageForm
-                    initial={editText}
-                    isUser={m.role === "user"}
-                    onCancel={() => setEditingId(null)}
-                    onSave={(t) => void saveEdit(m, t)}
-                  />
-                ) : (
+            {useMemo(
+              () =>
+                messages.map((m) => (
                   <div
-                    className={
-                      m.role === "user"
-                        ? "chat-bubble chat-bubble-user max-w-[85%] rounded-2xl rounded-br-sm bg-primary/15 px-4 py-3 text-foreground"
-                        : isFallback(m)
-                          ? "prose-story max-w-[92%] rounded-2xl rounded-bl-sm border border-amber-500/30 bg-amber-500/10 px-5 py-4"
-                          : "chat-bubble chat-bubble-assistant prose-story max-w-[92%] rounded-2xl rounded-bl-sm bg-card/60 px-5 py-4"
-                    }
+                    key={m.id}
+                    className={`group flex flex-col gap-1 ${m.role === "user" ? "items-end" : "items-start"}`}
                   >
-                    <ReactMarkdown>{textOf(m)}</ReactMarkdown>
-                  </div>
-                )}
-
-                {m.role === "assistant" && !isFallback(m) && editingId !== m.id && (() => {
-                  const list = alts[m.id]?.length ? alts[m.id] : [textOf(m)];
-                  const cur = Math.max(0, list.indexOf(textOf(m)));
-                  const busy = isLoading || !!workingId;
-                  return (
-                    <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                      <Button size="icon" variant="ghost" className="size-7" aria-label="Versão anterior"
-                        disabled={busy || list.length < 2} onClick={() => void pickAlt(m, cur - 1)}>
-                        <ChevronLeft className="size-4" />
-                      </Button>
-                      <span className="tabular-nums">{cur + 1} / {list.length}</span>
-                      <Button size="icon" variant="ghost" className="size-7" aria-label="Próxima versão"
-                        disabled={busy || list.length < 2} onClick={() => void pickAlt(m, cur + 1)}>
-                        <ChevronRight className="size-4" />
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-7 px-2" disabled={busy}
-                        onClick={() => void newVersion(m)}>
-                        <RotateCcw className="size-3.5" /> Nova versão
-                      </Button>
-                      <Button size="sm" variant="ghost" className="h-7 px-2" disabled={busy}
-                        onClick={() => void continueMsg(m)}>
-                        <FastForward className="size-3.5" /> {workingId === m.id ? "Escrevendo…" : "Continuar"}
-                      </Button>
-                    </div>
-                  );
-                })()}
-
-                {editingId !== m.id && (
-                  <div className="flex gap-1 opacity-80 transition-opacity hover:opacity-100">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-7 text-muted-foreground"
-                      title="Ramificar a partir daqui"
-                      aria-label="Ramificar a partir daqui"
-                      disabled={isLoading}
-                      onClick={() => void branchFrom(m)}
-                    >
-                      <GitBranch className="size-3.5" />
-                    </Button>
-                    {!isFallback(m) && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="size-7 text-muted-foreground"
-                        title={m.role === "user" ? "Editar e reenviar" : "Editar resposta"}
-                        aria-label={m.role === "user" ? "Editar e reenviar" : "Editar resposta"}
-                        disabled={isLoading}
-                        onClick={() => {
-                          setEditingId(m.id);
-                          setEditText(textOf(m));
-                        }}
+                    {editingId === m.id ? (
+                      <EditMessageForm
+                        initial={editText}
+                        isUser={m.role === "user"}
+                        onCancel={() => setEditingId(null)}
+                        onSave={(t) => void saveEdit(m, t)}
+                      />
+                    ) : (
+                      <div
+                        className={
+                          m.role === "user"
+                            ? "chat-bubble chat-bubble-user max-w-[85%] rounded-2xl rounded-br-sm bg-primary/15 px-4 py-3 text-foreground"
+                            : isFallback(m)
+                              ? "prose-story max-w-[92%] rounded-2xl rounded-bl-sm border border-amber-500/30 bg-amber-500/10 px-5 py-4"
+                              : "chat-bubble chat-bubble-assistant prose-story max-w-[92%] rounded-2xl rounded-bl-sm bg-card/60 px-5 py-4"
+                        }
                       >
-                        <Pencil className="size-3.5" />
-                      </Button>
+                        <ReactMarkdown>{textOf(m)}</ReactMarkdown>
+                      </div>
                     )}
-                    {m.role === "assistant" && !isFallback(m) && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="size-7 text-muted-foreground"
-                        title={speakingId === m.id ? speechPhase === "loading" ? "Cancelar geração" : "Parar áudio" : "Ouvir"}
-                        aria-label={speakingId === m.id ? speechPhase === "loading" ? "Cancelar geração" : "Parar áudio" : "Ouvir"}
-                        onClick={() => (speakingId === m.id ? stopSpeaking() : speak(m))}
-                      >
-                        {speakingId === m.id ? speechPhase === "loading" ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
-                      </Button>
+
+                    {m.role === "assistant" &&
+                      !isFallback(m) &&
+                      editingId !== m.id &&
+                      (() => {
+                        const list = alts[m.id]?.length ? alts[m.id] : [textOf(m)];
+                        const cur = Math.max(0, list.indexOf(textOf(m)));
+                        const busy = isLoading || !!workingId;
+                        return (
+                          <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="size-7"
+                              aria-label="Versão anterior"
+                              disabled={busy || list.length < 2}
+                              onClick={() => void pickAlt(m, cur - 1)}
+                            >
+                              <ChevronLeft className="size-4" />
+                            </Button>
+                            <span className="tabular-nums">
+                              {cur + 1} / {list.length}
+                            </span>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="size-7"
+                              aria-label="Próxima versão"
+                              disabled={busy || list.length < 2}
+                              onClick={() => void pickAlt(m, cur + 1)}
+                            >
+                              <ChevronRight className="size-4" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 px-2"
+                              disabled={busy}
+                              onClick={() => void newVersion(m)}
+                            >
+                              <RotateCcw className="size-3.5" /> Nova versão
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 px-2"
+                              disabled={busy}
+                              onClick={() => void continueMsg(m)}
+                            >
+                              <FastForward className="size-3.5" />{" "}
+                              {workingId === m.id ? "Escrevendo…" : "Continuar"}
+                            </Button>
+                          </div>
+                        );
+                      })()}
+
+                    {editingId !== m.id && (
+                      <div className="flex gap-1 opacity-80 transition-opacity hover:opacity-100">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="size-7 text-muted-foreground"
+                          title="Ramificar a partir daqui"
+                          aria-label="Ramificar a partir daqui"
+                          disabled={isLoading}
+                          onClick={() => void branchFrom(m)}
+                        >
+                          <GitBranch className="size-3.5" />
+                        </Button>
+                        {!isFallback(m) && (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="size-7 text-muted-foreground"
+                            title={m.role === "user" ? "Editar e reenviar" : "Editar resposta"}
+                            aria-label={m.role === "user" ? "Editar e reenviar" : "Editar resposta"}
+                            disabled={isLoading}
+                            onClick={() => {
+                              setEditingId(m.id);
+                              setEditText(textOf(m));
+                            }}
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                        )}
+                        {m.role === "assistant" && !isFallback(m) && (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="size-7 text-muted-foreground"
+                            title={
+                              speakingId === m.id
+                                ? speechPhase === "loading"
+                                  ? "Cancelar geração"
+                                  : speechPhase === "paused"
+                                    ? "Retomar áudio"
+                                    : "Pausar áudio"
+                                : "Ouvir"
+                            }
+                            aria-label={
+                              speakingId === m.id
+                                ? speechPhase === "loading"
+                                  ? "Cancelar geração"
+                                  : speechPhase === "paused"
+                                    ? "Retomar áudio"
+                                    : "Pausar áudio"
+                                : "Ouvir"
+                            }
+                            onClick={() => speech.activate(m.id, textOf(m))}
+                          >
+                            {speakingId === m.id ? (
+                              speechPhase === "loading" ? (
+                                <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" />
+                              ) : speechPhase === "paused" ? (
+                                <Play className="size-3.5" />
+                              ) : (
+                                <Pause className="size-3.5" />
+                              )
+                            ) : (
+                              <Volume2 className="size-3.5" />
+                            )}
+                          </Button>
+                        )}
+                        <ConfirmDelete
+                          title="Tem certeza que deseja apagar esta mensagem?"
+                          onConfirm={() => void deleteMessage(m)}
+                        >
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="size-7 text-muted-foreground hover:text-destructive"
+                            title="Apagar mensagem"
+                            aria-label="Apagar mensagem"
+                            disabled={isLoading}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </ConfirmDelete>
+                      </div>
                     )}
-                    <ConfirmDelete
-                      title="Tem certeza que deseja apagar esta mensagem?"
-                      onConfirm={() => void deleteMessage(m)}
-                    >
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="size-7 text-muted-foreground hover:text-destructive"
-                        title="Apagar mensagem"
-                        aria-label="Apagar mensagem"
-                        disabled={isLoading}
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </ConfirmDelete>
                   </div>
-                )}
-              </div>
-            // eslint-disable-next-line react-hooks/exhaustive-deps
-            )), [messages, editingId, isLoading, speakingId, speechPhase, voiceOptions, alts, workingId])}
+                  // eslint-disable-next-line react-hooks/exhaustive-deps
+                )),
+              [
+                messages,
+                editingId,
+                isLoading,
+                speakingId,
+                speechPhase,
+                voiceOptions,
+                alts,
+                workingId,
+              ],
+            )}
 
             {(status === "submitted" || attempts.length > 0) && (
               <div className="flex justify-start">
@@ -996,7 +1135,8 @@ function ChatSurface({
                           className={a.phase === "error" ? "text-amber-300" : ""}
                         >
                           <span className="text-foreground/70">
-                            {a.fallback ? "↪ " : ""}{a.provider} · {a.model}
+                            {a.fallback ? "↪ " : ""}
+                            {a.provider} · {a.model}
                           </span>{" "}
                           {a.phase === "start" && "conectando…"}
                           {a.phase === "first-token" && `1º token em ${a.ms} ms`}
@@ -1028,20 +1168,28 @@ function ChatSurface({
                 </p>
               )}
             </div>
-            <Button size="sm" variant="secondary" disabled={isLoading} onClick={() => void resend()}>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={isLoading}
+              onClick={() => void resend()}
+            >
               <RotateCcw className="size-4" /> Reenviar
             </Button>
           </div>
         </div>
       )}
 
-
-      <VoicePlayer state={speech.state} audio={speech.audioRef.current} togglePause={speech.togglePause} stop={speech.stop} />
+      <VoicePlayer
+        state={speech.state}
+        audio={speech.audioRef.current}
+        togglePause={speech.togglePause}
+        stop={speech.stop}
+      />
       <form
         onSubmit={submit}
         className="chat-composer shrink-0 border-t border-border/60 bg-background/85 px-3 py-3 backdrop-blur-xl"
       >
-
         <div className="mx-auto flex w-full max-w-3xl items-end gap-2">
           <Textarea
             ref={inputRef}
@@ -1057,7 +1205,12 @@ function ChatSurface({
             placeholder="Escreva sua ação ou fala…"
             className="max-h-48 min-h-11 resize-none"
           />
-          <Button type="submit" size="icon" disabled={isLoading || !input.trim()} aria-label="Enviar">
+          <Button
+            type="submit"
+            size="icon"
+            disabled={isLoading || !input.trim()}
+            aria-label="Enviar"
+          >
             <Send className="size-4" />
           </Button>
         </div>
@@ -1071,7 +1224,6 @@ function isFallback(message: UIMessage) {
 }
 
 function textOf(message: UIMessage) {
-
   return message.parts
     .map((part) => (part.type === "text" ? part.text : ""))
     .join("")
@@ -1092,7 +1244,13 @@ function EditMessageForm({
   const [text, setText] = useState(initial);
   return (
     <div className="w-full max-w-[92%] space-y-2">
-      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} className="resize-none" autoFocus />
+      <Textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        className="resize-none"
+        autoFocus
+      />
       <div className="flex justify-end gap-2">
         <Button size="sm" variant="ghost" onClick={onCancel}>
           <X className="size-4" /> Cancelar

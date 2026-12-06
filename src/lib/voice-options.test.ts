@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { GOOGLE_VOICES, isBrazilianVoice, readingText, splitSpeech } from "./voice-options";
-import { VoiceCache, VoiceKeyRotation, VoiceSession } from "./voice-session";
+import { speechAction, VoiceCache, VoiceKeyRotation, VoiceSession } from "./voice-session";
 
 describe("voice reading", () => {
   it("reads only quoted dialogue when selected", () => {
     expect(readingText('*Matsumi sorriu.* "Oi!" *Ele acenou.*', "dialogue")).toBe("Oi!");
   });
   it("reads the entire message when selected, including narration", () => {
-    expect(readingText('*Matsumi sorriu.* "Oi!" *Ele acenou.*', "full")).toBe('Matsumi sorriu. "Oi!" Ele acenou.');
+    expect(readingText('*Matsumi sorriu.* "Oi!" *Ele acenou.*', "full")).toBe(
+      'Matsumi sorriu. "Oi!" Ele acenou.',
+    );
   });
   it("rejects Spanish and European Portuguese device voices", () => {
     expect(isBrazilianVoice("pt-BR")).toBe(true);
@@ -27,6 +29,18 @@ describe("voice reading", () => {
   });
 });
 describe("single voice session and reuse", () => {
+  it("pauses rather than canceling a playing message", () => {
+    expect(speechAction(true, "playing")).toBe("pause");
+  });
+  it("resumes rather than regenerating a paused message", () => {
+    expect(speechAction(true, "paused")).toBe("resume");
+  });
+  it("a different message starts a replacement session", () => {
+    expect(speechAction(false, "paused")).toBe("start");
+  });
+  it("cancels only the active pending generation", () => {
+    expect(speechAction(true, "loading")).toBe("cancel");
+  });
   it("skips exhausted key positions and reaches later keys", () => {
     const rotation = new VoiceKeyRotation();
     rotation.failed([0, 1, 2], 1000);

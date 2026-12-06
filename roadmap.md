@@ -32,3 +32,9 @@
 - [x] Galeria completa, fontes e balões no chat e em Ajustes, com restauração do original.
 - [x] Temas comemorativos automáticos e preferências locais protegidas contra falhas.
 - [x] Testar escolhas, persistência e calendário sem alterar a operação do chat (30 testes e navegação autenticada em celular/computador; sem chamadas de geração ou voz).
+
+## Galeria expandida e reprodução
+- [x] Adicionar todas as estéticas aprovadas e categorias, mantendo o original reversível.
+- [x] Aplicar paletas claras/escuras legíveis sem misturas genéricas e preservar filtro regulável.
+- [x] Pausar e retomar no balão sem descartar áudio ou próximo bloco.
+- [x] Verificar temas e áudio em conversa autenticada, executar regressões e salvar alterações.
