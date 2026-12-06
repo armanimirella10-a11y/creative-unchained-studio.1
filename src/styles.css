@@ -1007,29 +1007,27 @@ html[data-appearance="silver"] .chat-composer {
 }
 
 [data-appearance="original"][data-mode="light"] {
-  --theme-bg: #f8f8fb;
+  --theme-bg: #f6f4fa;
   --theme-card: #ffffff;
-  --theme-secondary: #f0eef5;
-  --theme-ink: #2b2638;
-  --muted-foreground: #58516b;
-  --theme-primary: #7e4299;
+  --theme-secondary: #e9e4f0;
+  --theme-ink: #342a40;
+  --theme-primary: #774493;
   --theme-on-primary: #ffffff;
-  --theme-border: #e2dfee;
-  --bubble-user: #ede3f5;
+  --theme-border: #a99ab8;
+  --bubble-user: #e9dbf1;
   --bubble-assistant: #ffffff;
 }
 
 [data-appearance="original"][data-mode="dark"] {
-  --theme-bg: #1c1a24;
-  --theme-card: #252330;
-  --theme-secondary: #322e40;
-  --theme-ink: #f4f2f9;
-  --muted-foreground: #b8b0cb;
-  --theme-primary: #ca8aed;
-  --theme-on-primary: #1c1a24;
-  --theme-border: #423d54;
-  --bubble-user: #3b2d4f;
-  --bubble-assistant: #252330;
+  --theme-bg: #17151e;
+  --theme-card: #211e2b;
+  --theme-secondary: #302a3d;
+  --theme-ink: #f2eff8;
+  --theme-primary: #c691ee;
+  --theme-on-primary: #17151e;
+  --theme-border: #655573;
+  --bubble-user: #3a294a;
+  --bubble-assistant: #211e2b;
 }
 
 [data-appearance="gothic"][data-mode="light"] {
@@ -1176,57 +1174,307 @@ html[data-appearance="silver"] .chat-composer {
   --bubble-assistant: #35281b;
 }
 
-[data-appearance="y2k-night"],
-[data-appearance="terminal"],
-[data-appearance="arcade"] {
+/* Identidade visual dos temas novos: fundos, balões, fontes e detalhes de UI */
+[data-appearance="y2k-night"] {
   --reading-font: "Pixelify Sans", ui-monospace, monospace;
   --bubble-radius: 2px;
   --bubble-shadow: 3px 3px 0 var(--border);
 }
-[data-appearance="cyberpunk"],
-[data-appearance="vaporwave"] {
-  --reading-font: ui-monospace, monospace;
-  --bubble-radius: 4px; --bubble-shadow: 2px 2px 0 var(--border);
+html[data-appearance="y2k-night"] body {
+  background-image:
+    radial-gradient(circle at 20% 20%, color-mix(in oklab, var(--primary) 12%, transparent) 1px, transparent 1px),
+    radial-gradient(circle at 80% 70%, color-mix(in oklab, var(--border) 16%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
-[data-appearance="cloud"],
-[data-appearance="anime"] {
-  --reading-font: "Nunito Sans", var(--font-sans);
-  --bubble-radius: 18px;
-}
-[data-appearance="gothic"],
-[data-appearance="cafe"],
-[data-appearance="forest"],
-[data-appearance="angelic"],
-[data-appearance="editorial"] {
-  --reading-font: var(--font-serif);
-}
-[data-appearance="scrapbook"] {
-  --reading-font: Georgia, ui-serif, serif;
-  --bubble-radius: 2px;
-  --bubble-shadow: 2px 3px 0 var(--secondary);
-}
-[data-appearance="glass"] {
-  --bubble-radius: 8px;
-}
-html[data-appearance="glass"] .chat-bubble {
-  background: color-mix(in oklab, var(--card) 92%, transparent);
-  backdrop-filter: blur(12px);
-}
-html[data-appearance="editorial"] .chat-bubble {
-  border-radius: 0;
-  box-shadow: none;
+html[data-appearance="y2k-night"] .chat-bubble {
+  border: 2px solid var(--border);
 }
 html[data-appearance="y2k-night"] .chat-shell > header {
   background: var(--secondary);
   border-bottom: 3px double var(--border);
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--primary) 30%, transparent);
 }
 html[data-appearance="y2k-night"] .chat-shell > header p {
   font-family: "Pixelify Sans", ui-monospace, monospace;
 }
 html[data-appearance="y2k-night"] .chat-composer {
   background: var(--secondary);
+  border-top: 2px solid var(--border);
 }
 
+[data-appearance="vaporwave"] {
+  --reading-font: "Orbitron", ui-monospace, monospace;
+  --bubble-radius: 4px;
+  --bubble-shadow: 3px 3px 0 color-mix(in oklab, var(--primary) 45%, var(--border));
+}
+html[data-appearance="vaporwave"] body {
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, var(--primary) 14%, transparent) 0%, transparent 45%),
+    linear-gradient(color-mix(in oklab, var(--border) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--border) 14%, transparent) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+}
+html[data-appearance="vaporwave"] .chat-bubble {
+  border: 1px solid var(--border);
+}
+html[data-appearance="vaporwave"] .chat-shell > header p {
+  font-family: "Orbitron", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+[data-appearance="arcade"] {
+  --reading-font: "Pixelify Sans", ui-monospace, monospace;
+  --bubble-radius: 3px;
+  --bubble-shadow: 0 0 12px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+html[data-appearance="arcade"] body {
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--primary) 18%, transparent) 1.5px, transparent 1.5px),
+    linear-gradient(45deg, color-mix(in oklab, var(--border) 12%, transparent) 25%, transparent 25%, transparent 75%, color-mix(in oklab, var(--border) 12%, transparent) 75%);
+  background-size: 24px 24px, 48px 48px;
+}
+html[data-appearance="arcade"] .chat-bubble {
+  border: 2px solid var(--primary);
+}
+
+[data-appearance="terminal"] {
+  --reading-font: "JetBrains Mono", ui-monospace, monospace;
+  --bubble-radius: 0px;
+  --bubble-shadow: none;
+}
+html[data-appearance="terminal"] body {
+  background-image: repeating-linear-gradient(
+    0deg,
+    color-mix(in oklab, var(--foreground) 5%, transparent) 0px,
+    color-mix(in oklab, var(--foreground) 5%, transparent) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+html[data-appearance="terminal"] .chat-bubble {
+  border: 1px dashed var(--border);
+  text-shadow: 0 0 6px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+html[data-appearance="terminal"] .chat-shell > header p {
+  font-family: "JetBrains Mono", monospace;
+}
+html[data-appearance="terminal"] .chat-shell > header p::before {
+  content: "> ";
+  color: var(--primary);
+}
+
+[data-appearance="cloud"] {
+  --reading-font: "Nunito Sans", var(--font-sans);
+  --bubble-radius: 24px;
+  --bubble-shadow: 0 6px 20px color-mix(in oklab, var(--primary) 14%, transparent);
+}
+html[data-appearance="cloud"] body {
+  background-image:
+    radial-gradient(circle at 18% 15%, color-mix(in oklab, var(--primary) 14%, transparent) 0%, transparent 38%),
+    radial-gradient(circle at 82% 75%, color-mix(in oklab, var(--secondary) 28%, transparent) 0%, transparent 42%);
+}
+html[data-appearance="cloud"] .chat-bubble {
+  border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+}
+
+[data-appearance="anime"] {
+  --reading-font: "Nunito Sans", var(--font-sans);
+  --bubble-radius: 20px;
+  --bubble-shadow: 0 4px 14px color-mix(in oklab, var(--primary) 16%, transparent);
+}
+html[data-appearance="anime"] body {
+  background-image:
+    radial-gradient(ellipse 140px 55px at 20% 18%, color-mix(in oklab, var(--card) 55%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 180px 65px at 78% 35%, color-mix(in oklab, var(--card) 45%, transparent) 0%, transparent 70%);
+}
+html[data-appearance="anime"] .chat-bubble-user {
+  border: 1.5px solid color-mix(in oklab, var(--primary) 55%, var(--border));
+}
+
+[data-appearance="scrapbook"] {
+  --reading-font: "Caveat", Georgia, cursive;
+  --reading-size: 19px;
+  --bubble-radius: 4px 12px 6px 10px;
+  --bubble-shadow: 3px 4px 0 color-mix(in oklab, var(--border) 50%, transparent);
+}
+html[data-appearance="scrapbook"] body {
+  background-image: radial-gradient(color-mix(in oklab, var(--border) 42%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+html[data-appearance="scrapbook"] .chat-bubble {
+  border: 1.5px dashed var(--border);
+}
+html[data-appearance="scrapbook"] .chat-shell > header p {
+  font-family: "Caveat", cursive;
+  font-size: 1.45rem;
+}
+
+[data-appearance="angelic"] {
+  --reading-font: "Cormorant Garamond", var(--font-serif);
+  --reading-size: 17px;
+  --bubble-radius: 18px;
+  --bubble-shadow: 0 0 22px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+html[data-appearance="angelic"] body {
+  background-image: radial-gradient(circle at 50% 0%, color-mix(in oklab, var(--primary) 16%, transparent) 0%, transparent 60%);
+}
+html[data-appearance="angelic"] .chat-bubble {
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, var(--border));
+}
+
+[data-appearance="cafe"] {
+  --reading-font: "Fraunces", Georgia, serif;
+  --bubble-radius: 12px;
+  --bubble-shadow: 0 3px 10px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+html[data-appearance="cafe"] body {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--border) 10%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 40px 100%;
+}
+
+[data-appearance="rain"] {
+  --reading-font: var(--font-sans);
+  --bubble-radius: 14px;
+  --bubble-shadow: 0 6px 18px color-mix(in oklab, var(--background) 35%, transparent);
+}
+html[data-appearance="rain"] body {
+  background-image: repeating-linear-gradient(
+    -22deg,
+    color-mix(in oklab, var(--primary) 7%, transparent) 0px,
+    color-mix(in oklab, var(--primary) 7%, transparent) 1px,
+    transparent 1px,
+    transparent 26px
+  );
+}
+
+[data-appearance="forest"] {
+  --reading-font: "Fraunces", Georgia, serif;
+  --bubble-radius: 14px 4px 14px 4px;
+  --bubble-shadow: 0 4px 12px color-mix(in oklab, var(--background) 30%, transparent);
+}
+html[data-appearance="forest"] body {
+  background-image:
+    radial-gradient(circle at 12% 85%, color-mix(in oklab, var(--primary) 12%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 88% 15%, color-mix(in oklab, var(--secondary) 24%, transparent) 0%, transparent 45%);
+}
+
+[data-appearance="cinematic"] {
+  --reading-font: var(--font-sans);
+  --bubble-radius: 6px;
+  --bubble-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+}
+html[data-appearance="cinematic"] body {
+  background-image: radial-gradient(ellipse 80% 45% at 50% 0%, color-mix(in oklab, var(--primary) 16%, transparent) 0%, transparent 70%);
+}
+html[data-appearance="cinematic"] .chat-bubble {
+  border-left: 2px solid var(--primary);
+}
+
+[data-appearance="glass"] {
+  --reading-font: var(--font-sans);
+  --bubble-radius: 16px;
+  --bubble-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+html[data-appearance="glass"] body {
+  background-image:
+    radial-gradient(circle at 15% 20%, color-mix(in oklab, var(--primary) 22%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 85% 80%, color-mix(in oklab, var(--secondary) 35%, transparent) 0%, transparent 48%);
+}
+html[data-appearance="glass"] .chat-bubble {
+  background: color-mix(in oklab, var(--card) 68%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+}
+
+[data-appearance="ocean"] {
+  --reading-font: var(--font-sans);
+  --bubble-radius: 18px;
+  --bubble-shadow: 0 0 16px color-mix(in oklab, var(--primary) 18%, transparent);
+}
+html[data-appearance="ocean"] body {
+  background-image:
+    radial-gradient(circle at 25% 30%, color-mix(in oklab, var(--primary) 16%, transparent) 2px, transparent 3px),
+    radial-gradient(circle at 75% 65%, color-mix(in oklab, var(--primary) 14%, transparent) 1.5px, transparent 3px),
+    linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--primary) 8%, transparent) 100%);
+  background-size: 90px 90px, 120px 120px, 100% 100%;
+}
+
+[data-appearance="cyberpunk"] {
+  --reading-font: "JetBrains Mono", ui-monospace, monospace;
+  --bubble-radius: 2px;
+  --bubble-shadow: 0 0 12px color-mix(in oklab, var(--primary) 26%, transparent);
+}
+html[data-appearance="cyberpunk"] body {
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--primary) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--primary) 7%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+html[data-appearance="cyberpunk"] .chat-bubble-user {
+  border-right: 3px solid var(--primary);
+}
+html[data-appearance="cyberpunk"] .chat-bubble-assistant {
+  border-left: 3px solid var(--primary);
+}
+
+[data-appearance="messenger"] {
+  --reading-font: var(--font-sans);
+  --bubble-radius: 18px;
+  --bubble-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+html[data-appearance="messenger"] .chat-bubble {
+  border: none;
+}
+html[data-appearance="messenger"] .chat-bubble-user {
+  border-radius: 18px 18px 4px 18px;
+}
+html[data-appearance="messenger"] .chat-bubble-assistant {
+  border-radius: 18px 18px 18px 4px;
+}
+
+[data-appearance="editorial"] {
+  --reading-font: "Playfair Display", Georgia, serif;
+  --bubble-radius: 0px;
+  --bubble-shadow: none;
+}
+html[data-appearance="editorial"] .chat-bubble {
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+html[data-appearance="editorial"] .chat-shell > header p {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+}
+
+[data-appearance="gothic"] {
+  --reading-font: "Cormorant Garamond", var(--font-serif);
+  --reading-size: 17px;
+  --bubble-radius: 4px;
+  --bubble-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+html[data-appearance="gothic"] body {
+  background-image: radial-gradient(circle at 50% 20%, color-mix(in oklab, var(--primary) 10%, transparent) 0%, transparent 65%);
+}
+html[data-appearance="gothic"] .chat-bubble {
+  border: 1px solid var(--border);
+}
+html[data-appearance="gothic"] .chat-shell > header p {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+/* Overrides manuais de fonte e balões */
 html[data-reading-font="original"] {
   --reading-font: var(--font-sans);
 }
@@ -1275,13 +1523,13 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
   box-shadow: none;
 }
 
-/* Filtro de Conforto Ocular / Madrugada (camada âmbar suave sem escurecer o contraste) */
+/* Filtro de Conforto Ocular / Madrugada (bem fraquinho, sem apagar o contraste) */
 html[data-comfort="true"]::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 99999;
-  background-color: rgba(255, 168, 52, calc(var(--comfort-opacity, 0.4) * 0.24));
+  background-color: rgba(255, 175, 65, calc(var(--comfort-opacity, 0.4) * 0.12));
   transition: background-color 0.15s ease;
 }
