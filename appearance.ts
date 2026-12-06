@@ -1,0 +1,163 @@
+export const THEME_CATEGORIES = [
+  { id: "all", name: "Todos" },
+  { id: "retro", name: "Retrô" },
+  { id: "dream", name: "Afetivos" },
+  { id: "reading", name: "Leitura" },
+  { id: "modern", name: "Cinema & Sci-Fi" },
+  { id: "dark", name: "Sombrios" },
+  { id: "seasonal", name: "Sazonais" },
+] as const;
+export type ThemeCategory = (typeof THEME_CATEGORIES)[number]["id"];
+
+export const THEMES = [
+  { id: "y2k", name: "Retro Y2K Pixel", mark: "♡", category: "retro" },
+  { id: "y2k-night", name: "Retro Y2K Noite", mark: "☾", category: "retro" },
+  { id: "vaporwave", name: "Vaporwave Sunset", mark: "◒", category: "retro" },
+  { id: "arcade", name: "Arcade 90s", mark: "✚", category: "retro" },
+  { id: "terminal", name: "Terminal CRT Retrô", mark: ">_", category: "retro" },
+  { id: "vinyl", name: "Vintage Vinyl", mark: "◎", category: "retro" },
+  { id: "silver", name: "Silver Pixel", mark: "✧", category: "retro" },
+  { id: "urban", name: "Urbano Nostálgico", mark: "▣", category: "retro" },
+  { id: "cloud", name: "Nuvem de Histórias", mark: "☁", category: "dream" },
+  { id: "anime", name: "Anime Kawaii Sky", mark: "✿", category: "dream" },
+  { id: "scrapbook", name: "Scrapbook Diário", mark: "✉", category: "dream" },
+  { id: "angelic", name: "Ethereal Angelic", mark: "♧", category: "dream" },
+  { id: "peach", name: "Peach Romance", mark: "♡", category: "dream" },
+  { id: "celestial", name: "Celestial Gold", mark: "☾", category: "dream" },
+  { id: "cafe", name: "Lo-Fi Café / Sépia", mark: "♨", category: "reading" },
+  { id: "rain", name: "Chuva & Melancolia", mark: "☂", category: "reading" },
+  { id: "forest", name: "Forest Moss", mark: "❧", category: "reading" },
+  { id: "cinematic", name: "Dark Cinematic", mark: "◐", category: "modern" },
+  { id: "glass", name: "Glassmorphism", mark: "◇", category: "modern" },
+  { id: "ocean", name: "Oceano Abissal", mark: "≈", category: "modern" },
+  { id: "cyberpunk", name: "Cyberpunk Neon", mark: "⌁", category: "modern" },
+  { id: "messenger", name: "Realistic Messenger", mark: "●", category: "modern" },
+  { id: "editorial", name: "Editorial Minimalista", mark: "Aa", category: "modern" },
+  { id: "original", name: "Lumen Original", mark: "✦", category: "modern" },
+  { id: "gothic", name: "Gótico Vitoriano", mark: "⚜", category: "dark" },
+  { id: "bloody", name: "Bloody Mary", mark: "◆", category: "dark" },
+  { id: "violet", name: "Dark Violet", mark: "♫", category: "dark" },
+  { id: "christmas", name: "Natal", mark: "❄", category: "seasonal" },
+  { id: "carnival", name: "Carnaval", mark: "✺", category: "seasonal" },
+  { id: "june", name: "Festa Junina", mark: "⚑", category: "seasonal" },
+] as const;
+
+export type ThemeId = (typeof THEMES)[number]["id"];
+export type AppearanceMode = "original" | "light" | "dark";
+
+export type Appearance = {
+  theme: ThemeId;
+  mode: AppearanceMode;
+  comfortMode: boolean;
+  comfortIntensity: number;
+  midnightMode: boolean;
+  automatic: boolean;
+  font: "auto" | "original" | "pixel" | "serif" | "mono";
+  bubbles: "auto" | "original" | "rounded" | "pixel" | "minimal";
+  textSize: number;
+};
+
+export const DEFAULT_APPEARANCE: Appearance = {
+  theme: "y2k",
+  mode: "original",
+  comfortMode: false,
+  comfortIntensity: 40,
+  midnightMode: false,
+  automatic: true,
+  font: "auto",
+  bubbles: "auto",
+  textSize: 16,
+};
+
+export const ORIGINAL_APPEARANCE: Appearance = {
+  theme: "original",
+  mode: "original",
+  comfortMode: false,
+  comfortIntensity: 40,
+  midnightMode: false,
+  automatic: false,
+  font: "original",
+  bubbles: "original",
+  textSize: 16,
+};
+
+export const APPEARANCE_KEY = "lumen-appearance-v1";
+
+export function normalizeAppearance(value: unknown): Appearance {
+  if (!value || typeof value !== "object") return { ...DEFAULT_APPEARANCE };
+  const v = value as Record<string, unknown>;
+  return {
+    theme: THEMES.find((t) => t.id === v["theme"])?.id ?? DEFAULT_APPEARANCE.theme,
+    mode:
+      v["mode"] === "dark" || v["mode"] === "light" || v["mode"] === "original"
+        ? v["mode"]
+        : DEFAULT_APPEARANCE.mode,
+    comfortMode: typeof v["comfortMode"] === "boolean" ? v["comfortMode"] : false,
+    comfortIntensity:
+      typeof v["comfortIntensity"] === "number" && Number.isFinite(v["comfortIntensity"])
+        ? Math.min(90, Math.max(10, v["comfortIntensity"]))
+        : 40,
+    midnightMode: typeof v["midnightMode"] === "boolean" ? v["midnightMode"] : false,
+    automatic: typeof v["automatic"] === "boolean" ? v["automatic"] : true,
+    font: ["auto", "original", "pixel", "serif", "mono"].includes(String(v["font"]))
+      ? (v["font"] as Appearance["font"])
+      : "auto",
+    bubbles: ["auto", "original", "rounded", "pixel", "minimal"].includes(String(v["bubbles"]))
+      ? (v["bubbles"] as Appearance["bubbles"])
+      : "auto",
+    textSize:
+      typeof v["textSize"] === "number" && Number.isFinite(v["textSize"])
+        ? Math.min(22, Math.max(14, v["textSize"]))
+        : 16,
+  };
+}
+
+// Gregorian Easter; Carnival Tuesday is 47 days before Easter.
+export function carnivalDate(year: number): Date {
+  const a = year % 19,
+    b = Math.floor(year / 100),
+    c = year % 100;
+  const d = Math.floor(b / 4),
+    e = b % 4,
+    f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4),
+    k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31);
+  const day = ((h + l - 7 * m + 114) % 31) + 1;
+  const date = new Date(year, month - 1, day, 12);
+  date.setDate(date.getDate() - 47);
+  return date;
+}
+
+export function seasonalTheme(date: Date): ThemeId | null {
+  if (!Number.isFinite(date.getTime())) return null;
+  const month = date.getMonth(),
+    day = date.getDate();
+  if (month === 11) return "christmas";
+  if (month === 9 && day >= 24) return "bloody";
+  if (month === 5) return "june";
+  const carnival = carnivalDate(date.getFullYear());
+  const start = new Date(carnival),
+    end = new Date(carnival);
+  start.setDate(start.getDate() - 3);
+  start.setHours(0, 0, 0, 0);
+  end.setDate(end.getDate() + 1);
+  end.setHours(23, 59, 59, 999);
+  return date >= start && date <= end ? "carnival" : null;
+}
+
+export function activeTheme(preferences: Appearance, date: Date): ThemeId {
+  return (preferences.automatic ? seasonalTheme(date) : null) ?? preferences.theme;
+}
+
+export function selectTheme(preferences: Appearance, theme: ThemeId): Appearance {
+  return { ...preferences, theme, automatic: false };
+}
+
+export function selectMode(preferences: Appearance, mode: AppearanceMode): Appearance {
+  return { ...preferences, mode };
+}

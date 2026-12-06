@@ -1,0 +1,39 @@
+LUMEN — ARQUIVOS PRONTOS PARA ATUALIZAR PELO SITE DO GITHUB
+
+IMPORTANTE: você NÃO precisa saber programação, abrir terminal ou digitar comandos.
+Este pacote contém os ARQUIVOS COMPLETOS, já organizados nas pastas certas.
+
+O QUE FAZER:
+
+1. Baixe o arquivo arquivos-prontos-para-github.zip.
+2. No Windows, clique com o botão direito no ZIP e escolha “Extrair tudo...”.
+3. Abra a pasta que foi extraída. Você verá uma pasta chamada “src”. Não abra nem altere os arquivos.
+4. Abra o seu repositório do projeto no site github.com.
+5. Na página principal do repositório, clique em “Add file” e depois em “Upload files”.
+6. Arraste a pasta “src” que foi extraída para a área de envio do GitHub.
+   O GitHub aceita o envio de pastas pelo navegador. Os caminhos dentro de “src” serão mantidos.
+7. Aguarde os nomes dos arquivos aparecerem na página. Confira se os nomes começam com “src/”.
+8. Desça até “Commit changes”. No campo de mensagem, escreva:
+   Atualiza temas, aparência e áudio
+9. Se aparecer a opção “Commit directly to the main branch”, selecione-a.
+   Se essa opção não aparecer ou o GitHub mostrar algum aviso, NÃO tente outras opções sozinho: tire uma captura de tela e peça ajuda.
+10. Clique em “Commit changes”. Isso salva os arquivos no GitHub.
+
+ANTES DE FAZER:
+- Guarde o ZIP original do projeto que você já enviou. Ele é sua cópia de segurança.
+- Envie a pasta “src”, NÃO envie o ZIP inteiro para dentro do repositório.
+- Não envie nem compartilhe o arquivo .env. Ele pode conter configurações privadas.
+- O arquivo package.json não precisa ser alterado e nenhuma dependência nova foi adicionada.
+
+O QUE ESTE PACOTE ATUALIZA:
+- Original, Claro e Escuro para os 30 temas cadastrados.
+- Controles separados para Conforto ocular e Madrugada.
+- Estilos de cada tema no modo Original.
+- Ajustes no sistema de voz do aparelho e do Google, com controles de pausa e retomada.
+- Testes das preferências de aparência.
+
+DEPOIS DE SALVAR:
+O commit ficará no GitHub. Como seu Lovable já está conectado ao repositório, abra o projeto do Lovable e atualize/recarregue a página para verificar a sincronização. Não apague a versão antiga.
+
+OBSERVAÇÃO SOBRE TESTES:
+A sintaxe dos arquivos alterados foi verificada. A compilação integral e o teste real no navegador ainda precisam ser feitos no ambiente do projeto, pois não foi possível instalar as dependências nesta sessão. Portanto, depois do commit, confira a prévia do Lovable antes de considerar a atualização concluída.
