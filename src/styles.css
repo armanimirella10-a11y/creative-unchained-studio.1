@@ -1523,13 +1523,23 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
   box-shadow: none;
 }
 
-/* Filtro de Conforto Ocular / Madrugada (bem fraquinho, sem apagar o contraste) */
-html[data-comfort="true"]::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 99999;
-  background-color: rgba(255, 175, 65, calc(var(--comfort-opacity, 0.4) * 0.12));
-  transition: background-color 0.15s ease;
+/* Conforto Ocular (data-comfort) e Madrugada (data-midnight) via variáveis limpas */
+:root {
+  --comfort-mix: 0%;
+  --midnight-mix: 0%;
 }
+
+html[data-comfort="true"] {
+  --comfort-mix: calc(var(--comfort-opacity, 0.4) * 14%);
+}
+
+html[data-midnight="true"] {
+  --midnight-mix: 18%;
+}
+
+html[data-comfort="true"],
+html[data-midnight="true"] {
+  --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #141118);
+  --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #1b1620);
+}
+```[cite: 40]
