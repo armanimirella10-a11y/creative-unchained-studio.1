@@ -52,26 +52,29 @@ export function AppearanceControls() {
   const preferences = useAppearance();
   const isDark = preferences.mode === "dark";
   const isComfort = Boolean(preferences.comfortMode);
+  const isOriginalTheme = preferences.theme === "original";
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
-          <span>Modo {isDark ? "escuro" : "claro"}</span>
+      {isOriginalTheme && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            {isDark ? <Moon className="size-4" /> : <Sun className="size-4" />}
+            <span>{isDark ? "Modo um pouco mais escuro" : "Modo mais clarinho"}</span>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span>Mais claro</span>
+            <Switch
+              checked={isDark}
+              onCheckedChange={(checked) =>
+                updateAppearance(selectMode(preferences, checked ? "dark" : "light"))
+              }
+              aria-label="Alternar modo do Lumen Original"
+            />
+            <span>Mais escuro</span>
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span>Claro</span>
-          <Switch
-            checked={isDark}
-            onCheckedChange={(checked) =>
-              updateAppearance(selectMode(preferences, checked ? "dark" : "light"))
-            }
-            aria-label="Alternar modo escuro"
-          />
-          <span>Escuro</span>
-        </div>
-      </div>
+      )}
       <div className="space-y-3 rounded-lg border border-border p-3">
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
@@ -141,7 +144,7 @@ export function AppearanceControls() {
             >
               <span
                 data-appearance={theme.id}
-                data-mode={preferences.mode}
+                data-mode={theme.id === "original" ? preferences.mode : undefined}
                 className="theme-swatch flex h-12 items-center justify-between rounded border px-3"
                 aria-hidden="true"
               >
