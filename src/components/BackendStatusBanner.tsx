@@ -12,13 +12,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-const HEALTH_URL = `${import.meta.env.VITE_SUPABASE_URL ?? ""}/auth/v1/health`;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? "";
+const SUPABASE_KEY =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
 
 async function pingBackend(): Promise<boolean> {
-  if (!import.meta.env.VITE_SUPABASE_URL) return true;
+  if (!SUPABASE_URL) return true;
   try {
-    const res = await fetch(HEALTH_URL, {
-      headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "" },
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/health`, {
+      headers: { apikey: SUPABASE_KEY },
       cache: "no-store",
     });
     return res.ok;
