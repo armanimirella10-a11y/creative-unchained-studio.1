@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { isBrazilianVoice, readingText, splitSpeech, type VoiceOptions } from "@/lib/voice-options";
+import {
+  isBrazilianVoice,
+  readingText,
+  splitSpeech,
+  splitSentences,
+  type VoiceOptions,
+} from "@/lib/voice-options";
 import { speechAction, VoiceCache, VoiceKeyRotation, VoiceSession } from "@/lib/voice-session";
 
 export type SpeechState = {
@@ -19,6 +25,10 @@ export function useSpeech(keys: string, options: VoiceOptions) {
   const cache = useRef(new VoiceCache());
   const keyRotation = useRef(new VoiceKeyRotation());
   const release = useRef<(() => void) | null>(null);
+  // Android/Chrome: speechSynthesis.pause() congela a fila e nunca dispara onend.
+  // Em vez disso, cancelamos a fala e guardamos a frase para retomar depois.
+  const sentencesList = useRef<string[]>([]);
+  const sentenceIndex = useRef(0);
   const stop = useCallback(() => {
     session.current.cancel();
     release.current?.();
@@ -26,6 +36,8 @@ export function useSpeech(keys: string, options: VoiceOptions) {
     audioRef.current?.pause();
     audioRef.current = null;
     window.speechSynthesis?.cancel();
+    sentencesList.current = [];
+    sentenceIndex.current = 0;
     setState(IDLE);
   }, []);
   useEffect(() => {
@@ -47,19 +59,25 @@ export function useSpeech(keys: string, options: VoiceOptions) {
     const ticket = session.current.start();
     const chunks = splitSpeech(text);
 
-    function device(remaining: string) {
+    function playDeviceSentence(index: number, id: string) {
       const synth = window.speechSynthesis;
-      const voices = synth?.getVoices().filter((voice) => isBrazilianVoice(voice.lang)) ?? [];
+      if (!synth || typeof SpeechSynthesisUtterance === "undefined") return false;
+      if (index >= sentencesList.current.length) {
+        setState(IDLE);
+        return true;
+      }
+      const voices = synth.getVoices().filter((voice) => isBrazilianVoice(voice.lang));
       const voice = voices.find((voice) => voice.voiceURI === options.deviceVoice) ?? voices[0];
-      if (!voice || typeof SpeechSynthesisUtterance === "undefined" || !ticket.current())
-        return false;
-      const utterance = new SpeechSynthesisUtterance(remaining);
+      if (!voice || !ticket.current()) return false;
+      sentenceIndex.current = index;
+      const utterance = new SpeechSynthesisUtterance(sentencesList.current[index]);
       utterance.lang = "pt-BR";
       utterance.voice = voice;
       utterance.rate = options.rate;
       utterance.pitch = options.pitch;
       utterance.onend = () => {
-        if (ticket.current()) setState(IDLE);
+        if (!ticket.current()) return;
+        playDeviceSentence(index + 1, id);
       };
       utterance.onerror = () => {
         if (ticket.current()) {
@@ -67,10 +85,21 @@ export function useSpeech(keys: string, options: VoiceOptions) {
           toast.error("A voz do aparelho não conseguiu reproduzir.");
         }
       };
-      setState({ id, phase: "playing", chunk: 1, total: 1, source: "device" });
+      setState({
+        id,
+        phase: "playing",
+        chunk: index + 1,
+        total: sentencesList.current.length,
+        source: "device",
+      });
       synth.cancel();
       synth.speak(utterance);
       return true;
+    }
+
+    function device(remaining: string) {
+      sentencesList.current = splitSentences(remaining);
+      return playDeviceSentence(0, id);
     }
 
     if (options.mode === "device" || !keys.trim()) {
@@ -196,16 +225,20 @@ export function useSpeech(keys: string, options: VoiceOptions) {
       return;
     }
     if (state.phase === "paused") {
-      if (state.source === "device") window.speechSynthesis?.resume();
-      else
+      if (state.source === "device") {
+        // Recomeça da frase pendente; evita o pause() nativo que trava no Android.
+        playDeviceSentence(sentenceIndex.current, state.id);
+      } else
         void audioRef.current?.play().catch(() => {
           stop();
           toast.error("Não foi possível retomar o áudio.");
         });
       setState((current) => ({ ...current, phase: "playing" }));
     } else if (state.phase === "playing") {
-      if (state.source === "device") window.speechSynthesis?.pause();
-      else audioRef.current?.pause();
+      if (state.source === "device") {
+        // Cancela em vez de pause(): a frase atual volta a ser falada ao retomar.
+        window.speechSynthesis?.cancel();
+      } else audioRef.current?.pause();
       setState((current) => ({ ...current, phase: "paused" }));
     }
   }

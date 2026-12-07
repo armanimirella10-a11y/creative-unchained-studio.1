@@ -1542,4 +1542,18 @@ html[data-midnight="true"] {
   --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #141118);
   --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #1b1620);
 }
-```[cite: 40]
+
+/* Madrugada ultra-escura: preto real, reflexos suaves, sem brilhos fortes. */
+html[data-midnight="true"] {
+  --midnight-mix: 55%;
+  --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--midnight-mix)), #070709);
+  --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--midnight-mix)), #0d0d12);
+  --foreground: #d1d5db;
+  --border: color-mix(in oklab, var(--border, #2a2a33) 40%, #16161c);
+  --primary-foreground: #d1d5db;
+}
+
+html[data-midnight="true"] .chat-bubble {
+  opacity: 0.94;
+  box-shadow: none;
+}

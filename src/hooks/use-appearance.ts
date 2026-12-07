@@ -18,6 +18,7 @@ function applyAppearance() {
   root.dataset["appearance"] = activeTheme(snapshot, new Date());
   root.dataset["mode"] = snapshot.mode;
   root.dataset["comfort"] = snapshot.comfortMode ? "true" : "false";
+  root.dataset["midnight"] = snapshot.midnightMode ? "true" : "false";
   root.dataset["readingFont"] = snapshot.font;
   root.dataset["bubbles"] = snapshot.bubbles;
   root.style.setProperty("--reading-size", `${snapshot.textSize}px`);

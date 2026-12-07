@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Palette, RotateCcw, Check, Sun, Moon, Eye } from "lucide-react";
+import { Palette, RotateCcw, Check, Sun, Moon, Eye, Stars } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +22,7 @@ import {
   THEME_CATEGORIES,
   selectTheme,
   selectMode,
+  selectMidnight,
   type Appearance,
   type ThemeCategory,
 } from "@/lib/appearance";
@@ -43,6 +44,30 @@ export function ComfortModeButton() {
     >
       <Eye className="size-4" />
       <span className="hidden sm:inline">Madrugada</span>
+    </Button>
+  );
+}
+
+export function MidnightModeButton() {
+  const preferences = useAppearance();
+  const active = Boolean(preferences.midnightMode);
+
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={active ? "secondary" : "ghost"}
+      onClick={() => updateAppearance(selectMidnight(preferences, !active))}
+      aria-label="Modo madrugada ultra-escuro"
+      title={
+        active
+          ? "Desativar modo madrugada (preto real, sem reflexos)"
+          : "Ativar modo madrugada (preto real, sem reflexos)"
+      }
+      aria-pressed={active}
+    >
+      <Stars className="size-4" />
+      <span className="hidden sm:inline">Ultra-escuro</span>
     </Button>
   );
 }
@@ -77,8 +102,29 @@ export function AppearanceControls() {
         <div className="flex items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-sm font-medium">
+              <Stars className="size-4" />
+              <span>Modo Madrugada (ultra-escuro)</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Preto real e brilhos apagados para usar no quarto escuro, sem ofuscar.
+            </p>
+          </div>
+          <Switch
+            checked={Boolean(preferences.midnightMode)}
+            onCheckedChange={(midnightMode) =>
+              updateAppearance(selectMidnight(preferences, midnightMode))
+            }
+            aria-label="Alternar modo madrugada ultra-escuro"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-3 rounded-lg border border-border p-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 text-sm font-medium">
               <Eye className="size-4" />
-              <span>Conforto ocular (Madrugada)</span>
+              <span>Conforto ocular (luz âmbar)</span>
             </div>
             <p className="text-xs text-muted-foreground">
               Filtro âmbar quente regulável para reduzir o cansaço visual.

@@ -55,3 +55,11 @@ export function splitSpeech(text: string, max = 350): string[] {
   if (rest) chunks.push(rest);
   return chunks;
 }
+
+/** Sentence-level speech for the device voice: pause = cancel + resume from the pending sentence. */
+export function splitSentences(text: string): string[] {
+  return text
+    .split(/(?<=[.!?…\n])\s+/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => sentence.length > 0);
+}

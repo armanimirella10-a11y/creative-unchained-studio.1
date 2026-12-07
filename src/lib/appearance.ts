@@ -49,6 +49,7 @@ export type Appearance = {
   mode: "dark" | "light";
   comfortMode: boolean;
   comfortIntensity: number;
+  midnightMode: boolean;
   automatic: boolean;
   font: "auto" | "original" | "pixel" | "serif" | "mono";
   bubbles: "auto" | "original" | "rounded" | "pixel" | "minimal";
@@ -60,6 +61,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   mode: "light",
   comfortMode: false,
   comfortIntensity: 40,
+  midnightMode: false,
   automatic: true,
   font: "auto",
   bubbles: "auto",
@@ -71,6 +73,7 @@ export const ORIGINAL_APPEARANCE: Appearance = {
   mode: "light",
   comfortMode: false,
   comfortIntensity: 40,
+  midnightMode: false,
   automatic: false,
   font: "original",
   bubbles: "original",
@@ -90,6 +93,7 @@ export function normalizeAppearance(value: unknown): Appearance {
       typeof v["comfortIntensity"] === "number" && Number.isFinite(v["comfortIntensity"])
         ? Math.min(90, Math.max(10, v["comfortIntensity"]))
         : 40,
+    midnightMode: typeof v["midnightMode"] === "boolean" ? v["midnightMode"] : false,
     automatic: typeof v["automatic"] === "boolean" ? v["automatic"] : true,
     font: ["auto", "original", "pixel", "serif", "mono"].includes(String(v["font"]))
       ? (v["font"] as Appearance["font"])
@@ -152,4 +156,13 @@ export function selectTheme(preferences: Appearance, theme: ThemeId): Appearance
 
 export function selectMode(preferences: Appearance, mode: "dark" | "light"): Appearance {
   return { ...preferences, mode };
+}
+
+export function selectMidnight(preferences: Appearance, midnightMode: boolean): Appearance {
+  return {
+    ...preferences,
+    midnightMode,
+    // Quarto escuro pede modo escuro junto; ao sair, volta ao modo anterior.
+    mode: midnightMode ? "dark" : preferences.mode,
+  };
 }

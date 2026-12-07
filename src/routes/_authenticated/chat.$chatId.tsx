@@ -44,7 +44,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { TrashedChat } from "@/components/TrashedChat";
-import { AppearanceDialog, ComfortModeButton } from "@/components/AppearanceControls";
+import { AppearanceDialog, ComfortModeButton, MidnightModeButton } from "@/components/AppearanceControls";
 import { loadChatMessages } from "@/lib/chat-trash";
 
 export const Route = createFileRoute("/_authenticated/chat/$chatId")({
@@ -894,6 +894,7 @@ function ChatSurface({
       <div className="shrink-0 border-b border-border/60 px-4 py-1">
         <div className="mx-auto flex max-w-3xl justify-end gap-1">
           <ComfortModeButton />
+          <MidnightModeButton />
           <AppearanceDialog />
           <Dialog>
             <DialogTrigger asChild>
