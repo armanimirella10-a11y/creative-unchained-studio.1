@@ -1523,37 +1523,40 @@ html[data-appearance][data-bubbles="minimal"] .chat-bubble {
   box-shadow: none;
 }
 
-/* Conforto Ocular (data-comfort) e Madrugada (data-midnight) via variáveis limpas */
+/* Conforto Ocular e Madrugada: a especificidade vence [data-appearance][data-mode] */
 :root {
   --comfort-mix: 0%;
-  --midnight-mix: 0%;
 }
 
-html[data-comfort="true"] {
+html[data-appearance][data-comfort="true"] {
   --comfort-mix: calc(var(--comfort-opacity, 0.4) * 14%);
+  --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--comfort-mix)), #141118);
+  --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--comfort-mix)), #1b1620);
 }
 
-html[data-midnight="true"] {
-  --midnight-mix: 18%;
-}
-
-html[data-comfort="true"],
-html[data-midnight="true"] {
-  --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #141118);
-  --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--comfort-mix) - var(--midnight-mix)), #1b1620);
-}
-
-/* Madrugada ultra-escura: preto real, reflexos suaves, sem brilhos fortes. */
-html[data-midnight="true"] {
-  --midnight-mix: 55%;
-  --background: color-mix(in oklab, var(--theme-bg, var(--background)) calc(100% - var(--midnight-mix)), #070709);
-  --card: color-mix(in oklab, var(--theme-card, var(--card)) calc(100% - var(--midnight-mix)), #0d0d12);
+/* Madrugada ultra-escura: preto real, texto cinza suave, sem reflexos fortes. */
+html[data-appearance][data-midnight="true"] {
+  --background: color-mix(in oklab, var(--theme-bg) 8%, #070709);
+  --card: color-mix(in oklab, var(--theme-card) 16%, #0d0d12);
+  --popover: var(--card);
+  --secondary: color-mix(in oklab, var(--theme-secondary) 14%, #14141a);
+  --muted: var(--secondary);
+  --accent: var(--secondary);
   --foreground: #d1d5db;
-  --border: color-mix(in oklab, var(--border, #2a2a33) 40%, #16161c);
-  --primary-foreground: #d1d5db;
+  --card-foreground: #d1d5db;
+  --muted-foreground: #9aa1ac;
+  --border: color-mix(in oklab, var(--theme-border) 28%, #1b1b22);
+  --input: var(--border);
+  --bubble-user: color-mix(in oklab, var(--theme-primary) 16%, #15151b);
+  --bubble-assistant: color-mix(in oklab, var(--theme-card) 22%, #0f0f14);
+  --bubble-shadow: none;
 }
 
-html[data-midnight="true"] .chat-bubble {
-  opacity: 0.94;
+html[data-appearance][data-midnight="true"] body {
+  background-image: none;
+}
+
+html[data-appearance][data-midnight="true"] .chat-bubble {
   box-shadow: none;
+  border-color: color-mix(in oklab, var(--border) 70%, transparent);
 }
