@@ -59,6 +59,10 @@ export function useSpeech(keys: string, options: VoiceOptions) {
       return;
     }
     const ticket = session.current.start();
+    const spoken = text;
+    // Contexto = mensagem inteira (emoção); fala = só o que será lido.
+    const contextText = readingText(raw, "full");
+    const hasContext = contextText !== text;
     const chunks = splitSpeech(text);
 
     function playDeviceSentence(index: number, id: string) {
@@ -111,17 +115,23 @@ export function useSpeech(keys: string, options: VoiceOptions) {
       return;
     }
 
-    async function loadChunk(chunk: string): Promise<Blob> {
+    async function loadChunk(chunk: string, offset = 0): Promise<Blob> {
       const cacheKey = JSON.stringify([options.voice, chunk]);
       const cached = cache.current.get(cacheKey);
       if (cached) return cached;
       const count = new Set(keys.split(/[\s,;]+/).filter(Boolean)).size;
-      const keyPositions = keyRotation.current.select(count);
+      const keyPositions = keyRotation.current.select(count, offset);
       if (!keyPositions.length) throw new Error("As chaves estão temporariamente sem cota.");
       const response = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: chunk, keys, voice: options.voice, keyPositions }),
+        body: JSON.stringify({
+          text: chunk,
+          keys,
+          voice: options.voice,
+          keyPositions,
+          ...(hasContext ? { context: contextText.slice(0, 4000) } : {}),
+        }),
         signal: AbortSignal.any([ticket.signal, AbortSignal.timeout(28_000)]),
       });
       if (!ticket.current()) {

@@ -38,10 +38,11 @@ export async function handleTtsRequest(
   const body: unknown = await request.json().catch(() => null);
   if (!body || typeof body !== "object")
     return new Response("Requisição de áudio inválida.", { status: 400 });
-  const input = body as { text?: unknown; keys?: unknown; voice?: unknown; keyOffset?: unknown; keyPositions?: unknown };
+  const input = body as { text?: unknown; keys?: unknown; voice?: unknown; keyOffset?: unknown; keyPositions?: unknown; context?: unknown };
   if (input.voice !== undefined && !isGoogleVoice(input.voice))
     return new Response("Voz inválida.", { status: 400 });
   const voice = isGoogleVoice(input.voice) ? input.voice : "Fenrir";
+  const context = typeof input.context === "string" ? input.context.slice(0, 4000).trim() : "";
   const text = typeof input.text === "string" ? input.text.slice(0, 4000).trim() : "";
   const keys = [...new Set((typeof input.keys === "string" ? input.keys : "")
     .split(/[\s,;]+/)
@@ -81,7 +82,11 @@ export async function handleTtsRequest(
                 {
                   parts: [
                     {
-                      text: `Interprete somente o texto abaixo em português do Brasil, com dicção brasileira natural, pausas claras e expressão calorosa. Não leia estas instruções.\n\nTexto:\n${text}`,
+                      text: context
+                        ? `Interprete em português do Brasil, com dicção brasileira natural e expressão calorosa. Use o texto de apoio entre <contexto> apenas para entender a emoção e a situação da cena — nunca o leia. Fale somente o texto entre <fala>.
+
+<contexto>\n${context}\n</contexto>\n<fala>\n${text}\n</fala>`
+                        : `Interprete somente o texto abaixo em português do Brasil, com dicção brasileira natural, pausas claras e expressão calorosa. Não leia estas instruções.\n\nTexto:\n${text}`,
                     },
                   ],
                 },
