@@ -29,6 +29,7 @@ export function useSpeech(keys: string, options: VoiceOptions) {
   // Em vez disso, cancelamos a fala e guardamos a frase para retomar depois.
   const sentencesList = useRef<string[]>([]);
   const sentenceIndex = useRef(0);
+  const resumeDevice = useRef<((index: number) => boolean) | null>(null);
   const stop = useCallback(() => {
     session.current.cancel();
     release.current?.();
@@ -38,6 +39,7 @@ export function useSpeech(keys: string, options: VoiceOptions) {
     window.speechSynthesis?.cancel();
     sentencesList.current = [];
     sentenceIndex.current = 0;
+    resumeDevice.current = null;
     setState(IDLE);
   }, []);
   useEffect(() => {
@@ -99,6 +101,7 @@ export function useSpeech(keys: string, options: VoiceOptions) {
 
     function device(remaining: string) {
       sentencesList.current = splitSentences(remaining);
+      resumeDevice.current = (index: number) => playDeviceSentence(index, id);
       return playDeviceSentence(0, id);
     }
 
@@ -149,9 +152,9 @@ export function useSpeech(keys: string, options: VoiceOptions) {
       if (!chunk || !ticket.current()) return;
       setState({ id, phase: "loading", chunk: index + 1, total: chunks.length, source: "google" });
       try {
-        const blob = prepared ? await prepared : await loadChunk(chunk);
+        // Se o trecho preparado em segundo plano falhar, tenta gerar agora antes de desistir.
+        const blob = prepared ? (await prepared) ?? (await loadChunk(chunk)) : await loadChunk(chunk);
         prepared = null;
-        if (!blob) throw new Error("O próximo trecho não foi gerado.");
         if (!ticket.current()) return;
         const url = URL.createObjectURL(blob);
         const audio = new Audio(url);
@@ -227,12 +230,13 @@ export function useSpeech(keys: string, options: VoiceOptions) {
     if (state.phase === "paused") {
       if (state.source === "device") {
         // Recomeça da frase pendente; evita o pause() nativo que trava no Android.
-        playDeviceSentence(sentenceIndex.current, state.id);
-      } else
-        void audioRef.current?.play().catch(() => {
-          stop();
-          toast.error("Não foi possível retomar o áudio.");
-        });
+        if (!resumeDevice.current?.(sentenceIndex.current)) setState(IDLE);
+        return;
+      }
+      void audioRef.current?.play().catch(() => {
+        stop();
+        toast.error("Não foi possível retomar o áudio.");
+      });
       setState((current) => ({ ...current, phase: "playing" }));
     } else if (state.phase === "playing") {
       if (state.source === "device") {
